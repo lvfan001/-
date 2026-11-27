@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>9701Easytest · 小程序自动批改配置页</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111113;
+        --card: #18181a;
+        --panel: #141416;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f8f7f4;
+        --muted: rgba(248, 247, 244, 0.6);
+        --amber: #e0a458;
+        --green: #52b788;
+        --red: #ef6461;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .brand span {
+        color: var(--amber);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .sub {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(82, 183, 136, 0.35);
+        background: rgba(82, 183, 136, 0.1);
+        color: #7fe0af;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .banner {
+        display: none;
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        border: 1px solid transparent;
+      }
+      .banner.ok {
+        display: block;
+        border-color: rgba(82, 183, 136, 0.4);
+        background: rgba(82, 183, 136, 0.12);
+        color: #7fe0af;
+      }
+      .banner.err {
+        display: block;
+        border-color: rgba(239, 100, 97, 0.4);
+        background: rgba(239, 100, 97, 0.12);
+        color: #ff9b9b;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-top: 18px;
+      }
+      @media (min-width: 720px) {
+        .grid { grid-template-columns: 1fr 1fr; }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .dot-amber { color: var(--amber); }
+      .dot-green { color: #7fe0af; }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .pill {
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: rgba(248, 247, 244, 0.78);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 11px;
+        transition: all 0.15s ease;
+      }
+      .pill:hover, .pill.on-amber {
+        border-color: var(--amber);
+        color: var(--amber);
+        background: rgba(224, 164, 88, 0.14);
+      }
+      .pill.vision:hover, .pill.vision.on-green {
+        border-color: var(--green);
+        color: #7fe0af;
+        background: rgba(82, 183, 136, 0.14);
+      }
+      .field { margin-top: 10px; }
+      .field label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .input-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      input[type="text"], input[type="password"], select, textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 9px 11px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        outline: none;
+      }
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--amber);
+      }
+      .eye-btn {
+        position: absolute;
+        right: 8px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        padding: 4px 6px;
+      }
+      .sync-card {
+        margin-top: 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(82, 183, 136, 0.35);
+        background: rgba(82, 183, 136, 0.08);
+        padding: 16px;
+      }
+      .sync-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .sync-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      select {
+        width: auto;
+        font-family: inherit;
+        background: var(--panel);
+        padding: 8px 10px;
+      }
+      .btn {
+        cursor: pointer;
+        border: none;
+        border-radius: 9px;
+        padding: 9px 14px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .btn-primary {
+        background: var(--green);
+        color: #111113;
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(248, 247, 244, 0.8);
+        border: 1px solid var(--border);
+      }
+      .code-out {
+        margin-top: 12px;
+        display: none;
+      }
+      .code-out.show { display: block; }
+      .code-out textarea {
+        color: #7fe0af;
+        border-color: rgba(82, 183, 136, 0.4);
+        resize: none;
+      }
+      .steps {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .steps strong { color: var(--text); }
+      .steps ol {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      .steps li + li { margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div>
+          <div class="brand"><span>9701Easytest</span> · 小程序自动批改配置页</div>
+          <p class="sub">填好模型接口后一键生成同步码（GRD1-...），粘贴到微信小程序即可使用</p>
+        </div>
+        <div class="badge">✓ 纯浏览器本地编码 · Key 不上传服务器</div>
+      </header>
+
+      <div id="banner" class="banner" role="status"></div>
+
+      <section class="grid">
+        <!-- 语言模型 -->
+        <div class="card">
+          <div class="card-title">
+            <span class="dot-amber">✦ 语言模型 · 文字作答</span>
+          </div>
+          <div id="textPresets" class="presets"></div>
+
+          <div class="field">
+            <label for="tBaseUrl">接口地址 (Base URL)</label>
+            <input id="tBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+          </div>
+          <div class="field">
+            <label for="tApiKey">API Key</label>
+            <div class="input-row">
+              <input id="tApiKey" type="password" placeholder="sk-..." style="padding-right: 48px" />
+              <button type="button" class="eye-btn" data-toggle="tApiKey">显示</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tModel">模型名</label>
+            <input id="tModel" type="text" placeholder="deepseek-chat / qwen-plus / gemini-2.5-flash" />
+          </div>
+        </div>
+
+        <!-- 视觉模型 -->
+        <div class="card">
+          <div class="card-title">
+            <span class="dot-green">◉ 视觉模型 · 手写图（可选）</span>
+          </div>
+          <div id="visionPresets" class="presets"></div>
+
+          <div class="field">
+            <label for="vBaseUrl">接口地址（可选，留空复用左侧）</label>
+            <input id="vBaseUrl" type="text" placeholder="留空则复用语言模型接口地址" />
+          </div>
+          <div class="field">
+            <label for="vApiKey">API Key（可选，留空复用左侧）</label>
+            <div class="input-row">
+              <input id="vApiKey" type="password" placeholder="留空则复用语言模型 Key" style="padding-right: 48px" />
+              <button type="button" class="eye-btn" data-toggle="vApiKey">显示</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="vModel">模型名</label>
+            <input id="vModel" type="text" placeholder="qwen4-max / gemini-2.5-flash / gpt-4o-mini" />
+          </div>
+        </div>
+      </section>
+
+      <section class="sync-card">
+        <div class="sync-head">
+          <div>
+            <div style="font-weight: 600; color: #7fe0af; font-size: 13px">
+              同步至微信小程序「自动批改服务」
+            </div>
+            <div style="font-size: 11px; color: var(--muted); margin-top: 2px">
+              学生同步个人配置；老师激活工作台（教师码 <code>VACHEM</code>）后同步教师配置。
+            </div>
+          </div>
+          <div class="sync-controls">
+            <select id="scopeSelect" aria-label="同步目标角色">
+              <option value="student">学生个人配置</option>
+              <option value="teacher">教师工作台配置</option>
+            </select>
+            <button id="clearBtn" type="button" class="btn btn-ghost">清空</button>
+            <button id="genBtn" type="button" class="btn btn-primary">生成并复制小程序同步码</button>
+          </div>
+        </div>
+        <div id="codeBox" class="code-out">
+          <textarea id="codeOut" rows="3" readonly onclick="this.select()"></textarea>
+        </div>
+      </section>
+
+      <section class="steps">
+        <strong>微信小程序内粘贴位置：</strong>
+        <ol>
+          <li><strong>学生端：</strong>打开小程序 → 底部 <strong>「我的」</strong> → <strong>「自动批改服务」</strong> → 选择「粘贴网页同步码」，粘入下方生成的 <code>GRD1-...</code> 口令即可。</li>
+          <li><strong>教师端：</strong>打开小程序 → <strong>「我的 → 教师工作台」</strong>（教师码 <code>VACHEM</code>）→ 切到 <strong>「作业批改」</strong> → 点 <strong>「同步网页批改配置」</strong> 粘入口令即可。</li>
+        </ol>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = 'easytest9701_sync_page_v1';
+        var TEXT_PRESETS = [
+          { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+          { label: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+          { label: 'Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+          { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
+        ];
+        var VISION_PRESETS = [
+          { label: 'Qwen4-Max', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen4-max' },
+          { label: 'Gemini 2.5 Flash', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+          { label: 'GPT-4o Mini', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
+        ];
+        var VISION_RE = /(gpt-4o|gpt-4\.1|gpt-4-turbo|gpt-5|o4|vision|vl|omni|gemini|claude|pixtral|llava|internvl|glm-4v|qvq|qwen4|qwen-4)/i;
+
+        function $(id) { return document.getElementById(id); }
+        var els = {
+          tBaseUrl: $('tBaseUrl'),
+          tApiKey: $('tApiKey'),
+          tModel: $('tModel'),
+          vBaseUrl: $('vBaseUrl'),
+          vApiKey: $('vApiKey'),
+          vModel: $('vModel'),
+          scopeSelect: $('scopeSelect'),
+          banner: $('banner'),
+          codeBox: $('codeBox'),
+          codeOut: $('codeOut')
+        };
+
+        function showBanner(type, text) {
+          els.banner.className = 'banner ' + (type === 'ok' ? 'ok' : 'err');
+          els.banner.textContent = text;
+        }
+
+        function utf8ToBase64Url(str) {
+          var bytes = new TextEncoder().encode(str);
+          var bin = '';
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function encodeSyncCode(payload) {
+          return 'GRD1-' + utf8ToBase64Url(JSON.stringify(payload));
+        }
+
+        function renderPresets() {
+          var tBox = $('textPresets');
+          tBox.innerHTML = '';
+          TEXT_PRESETS.forEach(function (p) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var active = els.tModel.value.trim() === p.model && (!els.tBaseUrl.value.trim() || els.tBaseUrl.value.trim().replace(/\/+$/, '') === p.baseUrl);
+            btn.className = 'pill' + (active ? ' on-amber' : '');
+            btn.textContent = p.label;
+            btn.onclick = function () {
+              els.tBaseUrl.value = p.baseUrl;
+              els.tModel.value = p.model;
+              saveDraft();
+              renderPresets();
+            };
+            tBox.appendChild(btn);
+          });
+
+          var vBox = $('visionPresets');
+          vBox.innerHTML = '';
+          VISION_PRESETS.forEach(function (p) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var active = els.vModel.value.trim() === p.model && (!els.vBaseUrl.value.trim() || els.vBaseUrl.value.trim().replace(/\/+$/, '') === p.baseUrl);
+            btn.className = 'pill vision' + (active ? ' on-green' : '');
+            btn.textContent = p.label;
+            btn.onclick = function () {
+              els.vBaseUrl.value = p.baseUrl;
+              els.vModel.value = p.model;
+              saveDraft();
+              renderPresets();
+            };
+            vBox.appendChild(btn);
+          });
+        }
+
+        function saveDraft() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              scope: els.scopeSelect.value,
+              text: {
+                baseUrl: els.tBaseUrl.value,
+                apiKey: els.tApiKey.value,
+                model: els.tModel.value
+              },
+              vision: {
+                baseUrl: els.vBaseUrl.value,
+                apiKey: els.vApiKey.value,
+                model: els.vModel.value
+              }
+            }));
+          } catch (e) {}
+        }
+
+        function loadDraft() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            var d = JSON.parse(raw);
+            if (d.scope === 'teacher' || d.scope === 'student') els.scopeSelect.value = d.scope;
+            if (d.text) {
+              els.tBaseUrl.value = d.text.baseUrl || '';
+              els.tApiKey.value = d.text.apiKey || '';
+              els.tModel.value = d.text.model || '';
+            }
+            if (d.vision) {
+              els.vBaseUrl.value = d.vision.baseUrl || '';
+              els.vApiKey.value = d.vision.apiKey || '';
+              els.vModel.value = d.vision.model || '';
+            }
+          } catch (e) {}
+        }
+
+        ['tBaseUrl', 'tApiKey', 'tModel', 'vBaseUrl', 'vApiKey', 'vModel', 'scopeSelect'].forEach(function (id) {
+          els[id].addEventListener('input', function () {
+            saveDraft();
+            renderPresets();
+          });
+        });
+
+        document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+          btn.onclick = function () {
+            var target = $(btn.getAttribute('data-toggle'));
+            if (!target) return;
+            target.type = target.type === 'password' ? 'text' : 'password';
+            btn.textContent = target.type === 'password' ? '显示' : '隐藏';
+          };
+        });
+
+        $('clearBtn').onclick = function () {
+          ['tBaseUrl', 'tApiKey', 'tModel', 'vBaseUrl', 'vApiKey', 'vModel'].forEach(function (id) {
+            els[id].value = '';
+          });
+          els.codeOut.value = '';
+          els.codeBox.className = 'code-out';
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          renderPresets();
+          showBanner('ok', '已清空当前页面填写的内容。');
+        };
+
+        $('genBtn').onclick = function () {
+          var tBase = els.tBaseUrl.value.trim().replace(/\/+$/, '');
+          var tKey = els.tApiKey.value.trim();
+          var tModel = els.tModel.value.trim();
+          var vBase = els.vBaseUrl.value.trim().replace(/\/+$/, '');
+          var vKey = els.vApiKey.value.trim();
+          var vModel = els.vModel.value.trim();
+
+          if (!tBase || !tKey || !tModel) {
+            showBanner('err', '请先填写完整语言模型的接口地址、API Key 和模型名。');
+            return;
+          }
+          if (!/^https:\/\//i.test(tBase)) {
+            showBanner('err', '语言模型接口地址必须以 https:// 开头。');
+            return;
+          }
+          if (vBase && !/^https:\/\//i.test(vBase)) {
+            showBanner('err', '视觉模型接口地址必须以 https:// 开头。');
+            return;
+          }
+          if (vModel && !VISION_RE.test(vModel)) {
+            showBanner('err', '视觉模型「' + vModel + '」不支持图片识别，请改用 qwen4-max / gemini-2.5-flash / gpt-4o-mini。');
+            return;
+          }
+
+          var scope = els.scopeSelect.value === 'teacher' ? 'teacher' : 'student';
+          var code = encodeSyncCode({
+            v: 1,
+            scope: scope,
+            text: { baseUrl: tBase, apiKey: tKey, model: tModel },
+            vision: { baseUrl: vBase, apiKey: vKey, model: vModel }
+          });
+
+          els.codeOut.value = code;
+          els.codeBox.className = 'code-out show';
+          saveDraft();
+
+          var label = scope === 'teacher' ? '教师工作台' : '学生个人';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function () {
+              showBanner('ok', '已生成并复制' + label + '同步码！直接回小程序粘贴即可。');
+            }).catch(function () {
+              els.codeOut.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              showBanner('ok', '同步码已生成（请长按上方绿色文本框全选复制后回小程序粘贴）。');
+            });
+          } else {
+            els.codeOut.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            showBanner('ok', '同步码已生成（请复制上方文本框内容回小程序粘贴）。');
+          }
+        };
+
+        loadDraft();
+        renderPresets();
+      })();
+    </script>
+  </body>
+</html>

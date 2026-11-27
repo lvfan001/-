@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: 9701easytest
+    runtime: docker
+    branch: web-deploy
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TEACHER_INVITE_CODES
+        value: VACHEM
+      - key: AUTH_TOKEN_SECRET
+        generateValue: true
