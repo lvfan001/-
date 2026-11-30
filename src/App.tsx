@@ -126,7 +126,7 @@ export default function App() {
   );
 
   const [accountModalOpen, setAccountModalOpen] = useState(false);
-  const [accountModalTab, setAccountModalTab] = useState<'account' | 'reset'>('reset');
+  const [accountModalTab, setAccountModalTab] = useState<'wechat' | 'reset'>('reset');
   const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
   const [aiConfigModalOpen, setAiConfigModalOpen] = useState(false);
   const [webAiCfg, setWebAiCfg] = useState<WebAiConfig>(() => loadWebAiConfig());
@@ -579,7 +579,7 @@ export default function App() {
           <div className="space-y-2">
             <button
               onClick={() => {
-                setAccountModalTab('account');
+                setAccountModalTab('wechat');
                 setAccountModalOpen(true);
               }}
               className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-left text-xs font-medium text-[#F8F7F4]/90 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458]"
@@ -591,7 +591,7 @@ export default function App() {
                   <LogIn className="h-3.5 w-3.5 shrink-0" />
                 )}
                 <span className="truncate">
-                  {currentUser ? `${currentUser.displayName}` : '登录 / 注册'}
+                  {currentUser ? `${currentUser.displayName}` : '微信登录'}
                 </span>
               </span>
               <span className="font-mono text-[11px] text-[#F8F7F4]/45 shrink-0">
@@ -684,7 +684,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => {
-                  setAccountModalTab('account');
+                  setAccountModalTab('wechat');
                   setAccountModalOpen(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] whitespace-nowrap shrink-0"
@@ -694,7 +694,7 @@ export default function App() {
                 ) : (
                   <LogIn className="h-3.5 w-3.5" />
                 )}
-                {currentUser ? currentUser.displayName : '登录 / 注册'}
+                {currentUser ? currentUser.displayName : '微信登录'}
               </button>
               <button
                 onClick={handleStartQuickMock}
@@ -757,7 +757,7 @@ export default function App() {
               session={activeQuiz}
               authToken={authToken}
               onRequireLogin={() => {
-                setAccountModalTab('account');
+                setAccountModalTab('wechat');
                 setAccountModalOpen(true);
               }}
               sessionAttemptCount={
@@ -840,7 +840,7 @@ export default function App() {
             <HomeworkCenterView
               authToken={authToken}
               onRequireLogin={() => {
-                setAccountModalTab('account');
+                setAccountModalTab('wechat');
                 setAccountModalOpen(true);
               }}
               onStartHomeworkSession={(session) => setActiveQuiz(session)}
@@ -850,7 +850,7 @@ export default function App() {
             <TeacherWorkspaceView
               authToken={authToken}
               onRequireLogin={() => {
-                setAccountModalTab('account');
+                setAccountModalTab('wechat');
                 setAccountModalOpen(true);
               }}
             />

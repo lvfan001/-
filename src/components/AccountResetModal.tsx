@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  KeyRound,
   Link2,
   Loader2,
   LogIn,
@@ -13,8 +12,6 @@ import {
   ShieldCheck,
   Smartphone,
   Trash2,
-  UserCheck,
-  UserPlus,
   X,
 } from 'lucide-react';
 import type {
@@ -34,7 +31,7 @@ export interface SyncProgressData {
 
 interface AccountResetModalProps {
   isOpen: boolean;
-  initialTab: 'account' | 'reset';
+  initialTab: 'wechat' | 'reset';
   onClose: () => void;
   authToken: string | null;
   currentUser: AuthUser | null;
@@ -65,20 +62,9 @@ export function AccountResetModal({
   onRollbackLastSession,
   onFullResetConfirmed,
 }: AccountResetModalProps) {
-  const [tab, setTab] = useState<'account' | 'wechat' | 'reset'>(initialTab);
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [tab, setTab] = useState<'wechat' | 'reset'>(initialTab === 'reset' ? 'reset' : 'wechat');
 
-  const [username, setUsername] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [migrateGuestData, setMigrateGuestData] = useState(true);
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-
-  const [resetPassword, setResetPassword] = useState('');
+  const [resetPin, setResetPin] = useState('');
   const [confirmRollback, setConfirmRollback] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -243,11 +229,10 @@ export function AccountResetModal({
 
   useEffect(() => {
     if (isOpen) {
-      setTab(initialTab);
+      setTab(initialTab === 'reset' ? 'reset' : 'wechat');
       setErrorMsg(null);
       setSuccessMsg(null);
-      setResetPassword('');
-      setConfirmPassword('');
+      setResetPin('');
       setConfirmRollback(false);
       setWechatPhase('idle');
       setWechatSession(null);
@@ -259,102 +244,12 @@ export function AccountResetModal({
 
   if (!isOpen) return null;
 
-  async function handleLoginOrRegister(e: React.FormEvent) {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    if (authMode === 'register' && password !== confirmPassword) {
-      setErrorMsg('两次输入的登录密码不一致，请核对后重试。');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const body =
-        authMode === 'register'
-          ? {
-              username,
-              password,
-              displayName: displayName.trim() || undefined,
-              initialProgress: migrateGuestData ? currentProgressPayload : undefined,
-            }
-          : { username, password };
-
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setErrorMsg(data.error || '操作失败，请检查账号或密码。');
-        return;
-      }
-      onAuthSuccess(data.token, data.user as AuthUser, data.progress as SyncProgressData);
-      setPassword('');
-      setConfirmPassword('');
-      setSuccessMsg(
-        authMode === 'register'
-          ? '注册成功！当前登录密码将同步用于重置练习记录的安全验证。'
-          : '登录成功，已加载账号保存的练习与模考记录。'
-      );
-    } catch (err) {
-      setErrorMsg(`网络请求失败：${err instanceof Error ? err.message : '未知错误'}`);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleSetPassword(e: React.FormEvent) {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    if (newPassword.length < 6) {
-      setErrorMsg('新密码长度至少为 6 位。');
-      return;
-    }
-    if (newPassword !== confirmNewPassword) {
-      setErrorMsg('两次输入的新密码不一致。');
-      return;
-    }
-    setLoading(true);
-    try {
-      const resp = await fetch('/api/auth/set-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken ?? ''}`,
-        },
-        body: JSON.stringify({
-          currentPassword: currentUser?.hasPassword ? currentPassword : '',
-          newPassword,
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setErrorMsg(data.error || '密码更新失败。');
-        return;
-      }
-      onUserUpdated(data.user as AuthUser);
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmNewPassword('');
-      setSuccessMsg('登录密码已更新生效，重置全部记录时将沿用该密码进行验证。');
-    } catch (err) {
-      setErrorMsg(`网络异常：${err instanceof Error ? err.message : '未知错误'}`);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function handleVerifiedFullReset(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
-    if (!resetPassword.trim()) {
-      setErrorMsg('请输入当前账号的登录密码后再清空全部历史记录。');
+    if (!/^\d{4,6}$/.test(resetPin.trim())) {
+      setErrorMsg('请输入小程序里设置的 4–6 位二级密码后再清空全部历史记录。');
       return;
     }
     setLoading(true);
@@ -365,16 +260,16 @@ export function AccountResetModal({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${authToken ?? ''}`,
         },
-        body: JSON.stringify({ password: resetPassword }),
+        body: JSON.stringify({ pin: resetPin.trim() }),
       });
       const data = await resp.json();
       if (!resp.ok) {
-        setErrorMsg(data.error || '密码验证未通过，未清除任何记录。');
+        setErrorMsg(data.error || '二级密码验证未通过，未清除任何记录。');
         return;
       }
-      setResetPassword('');
+      setResetPin('');
       onFullResetConfirmed(data.progress as SyncProgressData);
-      setSuccessMsg('密码验证通过：此前所有练习记录、错题统计与模考档案已全部清空。');
+      setSuccessMsg('二级密码验证通过：此前所有练习记录、错题统计与模考档案已全部清空。');
     } catch (err) {
       setErrorMsg(`网络异常：${err instanceof Error ? err.message : '未知错误'}`);
     } finally {
@@ -394,16 +289,16 @@ export function AccountResetModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="账号登录注册与练习记录重置"
+      aria-label="微信授权登录与练习记录管理"
     >
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/12 bg-[#18181A] shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div>
             <h2 className="text-base font-semibold text-[#F8F7F4]">
-              账号登录 / 注册与练习记录管理
+              微信授权登录与练习记录管理
             </h2>
             <p className="mt-0.5 text-xs text-[#F8F7F4]/55">
-              登录或注册账号即可保存学习进度，重置全部记录时直接沿用登录所设置的密码进行验证
+              用微信小程序账号登录，练习进度与错题回炉排期自动双向同步
             </p>
           </div>
           <button
@@ -430,21 +325,7 @@ export function AccountResetModal({
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
-              {currentUser ? '微信同步与绑定' : '微信授权同步登录（推荐）'}
-            </button>
-            <button
-              onClick={() => {
-                setTab('account');
-                setErrorMsg(null);
-                setSuccessMsg(null);
-              }}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                tab === 'account'
-                  ? 'bg-[#E0A458] text-[#111113] font-semibold'
-                  : 'text-[#F8F7F4]/60 hover:text-[#F8F7F4]'
-              }`}
-            >
-              {currentUser ? '账号信息与修改密码' : '账号登录 / 注册'}
+              {currentUser ? '微信同步与绑定' : '微信授权同步登录'}
             </button>
             <button
               onClick={() => {
@@ -539,48 +420,54 @@ export function AccountResetModal({
               <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#F8F7F4]">
                   <Trash2 className="h-4 w-4 text-red-400" />
-                  重置此前所有练习记录（沿用登录密码验证）
+                  清空全部练习记录（使用小程序二级密码验证）
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#F8F7F4]/60">
                   将永久清空累计 <span className="font-mono font-semibold text-[#F8F7F4]">{totalRecordedAttempts}</span> 次答题统计、
-                  <span className="font-mono font-semibold text-[#F8F7F4]">{totalMockHistory}</span> 次模拟考成绩单、高频错题档案及当前复习计划。为防止误删，需验证您的账号登录密码。
+                  <span className="font-mono font-semibold text-[#F8F7F4]">{totalMockHistory}</span> 次模拟考成绩单、高频错题档案及当前复习计划。
+                  为防止误删，需输入在小程序「我的 → 账号与安全 → 二级密码」里设置的 4–6 位数字密码。
                 </p>
 
                 {!currentUser ? (
                   <div className="mt-4 flex flex-col justify-between gap-3 rounded-lg border border-[#E0A458]/35 bg-[#E0A458]/10 p-4 sm:flex-row sm:items-center">
                     <div className="text-xs text-[#E0A458]">
-                      当前尚未登录账号。请先登录或注册账号（注册时设置的密码即作为重置验证密码），系统会自动保留并关联当前本地记录。
+                      当前尚未登录。请先用微信授权登录，登录后才能读取小程序里的二级密码并清空记录。
                     </div>
                     <button
                       onClick={() => {
                         setErrorMsg(null);
                         setSuccessMsg(null);
-                        setTab('account');
+                        setTab('wechat');
                       }}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-3.5 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap shrink-0"
                     >
                       <LogIn className="h-3.5 w-3.5" />
-                      去登录 / 注册
+                      去微信授权登录
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleVerifiedFullReset} className="mt-4 space-y-3">
                     <div>
                       <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                        请输入账号 <span className="font-mono text-[#E0A458]">{currentUser.username}</span> 的登录密码
+                        请输入小程序里设置的二级密码
                       </label>
                       <input
                         type="password"
-                        value={resetPassword}
-                        onChange={(e) => setResetPassword(e.target.value)}
-                        placeholder="请输入登录时设置的密码..."
-                        className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#111113] px-3.5 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/35 focus:border-red-500 focus:outline-none"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={resetPin}
+                        onChange={(e) => setResetPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="4–6 位数字"
+                        className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#111113] px-3.5 py-2 font-mono text-lg tracking-[0.4em] text-[#F8F7F4] placeholder:text-sm placeholder:tracking-normal placeholder:text-[#F8F7F4]/35 focus:border-red-500 focus:outline-none"
                       />
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#F8F7F4]/45">
+                        还没有设置？打开小程序 →「我的」→「账号与安全」→「二级密码」设置后再回来。
+                      </p>
                     </div>
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        disabled={loading || !resetPassword.trim()}
+                        disabled={loading || resetPin.length < 4}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-45 whitespace-nowrap shrink-0"
                       >
                         {loading ? (
@@ -588,14 +475,14 @@ export function AccountResetModal({
                         ) : (
                           <ShieldCheck className="h-3.5 w-3.5" />
                         )}
-                        验证登录密码并清空全部记录
+                        验证二级密码并清空
                       </button>
                     </div>
                   </form>
                 )}
               </div>
             </div>
-          ) : tab === 'wechat' ? (
+          ) : (
             <div className="space-y-4">
               <div className="rounded-xl border border-[#E0A458]/30 bg-[#E0A458]/[0.06] p-5">
                 <div className="flex items-start gap-3">
@@ -769,261 +656,32 @@ export function AccountResetModal({
 
               {currentUser && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#141416] px-4 py-3">
-                  <div className="text-xs text-[#F8F7F4]/60">
-                    当前账号{' '}
-                    <span className="font-mono text-[#F8F7F4]">{currentUser.username}</span>{' '}
-                    {currentUser.wechatBound ? '已绑定微信' : '尚未绑定微信'}
-                  </div>
-                  {!currentUser.wechatBound && (
-                    <button
-                      onClick={() => void startWechatFlow('bind')}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]"
-                    >
-                      <Link2 className="h-3.5 w-3.5" />
-                      刷新确认码
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {!currentUser ? (
-                <form
-                  onSubmit={handleLoginOrRegister}
-                  className="space-y-4 rounded-xl border border-white/10 bg-[#141416] p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-                    <div className="inline-flex rounded-lg border border-white/10 bg-[#111113] p-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAuthMode('login');
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                        }}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap ${
-                          authMode === 'login'
-                            ? 'bg-[#E0A458] text-[#111113] font-semibold'
-                            : 'text-[#F8F7F4]/65 hover:text-[#F8F7F4]'
-                        }`}
-                      >
-                        <LogIn className="h-3.5 w-3.5" />
-                        账号登录
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAuthMode('register');
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                        }}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap ${
-                          authMode === 'register'
-                            ? 'bg-[#E0A458] text-[#111113] font-semibold'
-                            : 'text-[#F8F7F4]/65 hover:text-[#F8F7F4]'
-                        }`}
-                      >
-                        <UserPlus className="h-3.5 w-3.5" />
-                        新用户注册
-                      </button>
-                    </div>
-                    <span className="text-xs text-[#F8F7F4]/50">
-                      登录密码同时用于重置记录验证
+                  <div className="min-w-0 text-xs text-[#F8F7F4]/60">
+                    <span className="font-semibold text-[#F8F7F4]">
+                      {currentUser.displayName || '微信用户'}
+                    </span>{' '}
+                    <span className="text-[#F8F7F4]/45">
+                      {currentUser.wechatBound ? '· 已绑定微信' : '· 尚未绑定微信'}
                     </span>
                   </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className={authMode === 'login' ? 'sm:col-span-2' : ''}>
-                      <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                        账号名 (3–32 位字母、数字或中文)
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="如 student9701"
-                        className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                      />
-                    </div>
-                    {authMode === 'register' && (
-                      <div>
-                        <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                          显示昵称（选填）
-                        </label>
-                        <input
-                          type="text"
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          placeholder="如 A2 化学冲刺"
-                          className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                        />
-                      </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!currentUser.wechatBound && (
+                      <button
+                        onClick={() => void startWechatFlow('bind')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        刷新确认码
+                      </button>
                     )}
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className={authMode === 'login' ? 'sm:col-span-2' : ''}>
-                      <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                        登录密码（至少 6 位，重置记录时沿用此密码）
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="请输入 6 位以上密码"
-                        className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                      />
-                    </div>
-                    {authMode === 'register' && (
-                      <div>
-                        <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                          确认登录密码
-                        </label>
-                        <input
-                          type="password"
-                          required
-                          minLength={6}
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="请再次输入密码"
-                          className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {authMode === 'register' && (totalRecordedAttempts > 0 || totalMockHistory > 0) && (
-                    <label className="flex items-center gap-2 text-xs text-[#F8F7F4]/75">
-                      <input
-                        type="checkbox"
-                        checked={migrateGuestData}
-                        onChange={(e) => setMigrateGuestData(e.target.checked)}
-                        className="accent-[#E0A458]"
-                      />
-                      <span>
-                        将当前浏览器本地记录（{totalRecordedAttempts} 次答题 · {totalMockHistory} 次模考）自动关联到新账号
-                      </span>
-                    </label>
-                  )}
-
-                  <div className="flex items-center justify-between pt-1">
                     <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode(authMode === 'login' ? 'register' : 'login');
-                        setErrorMsg(null);
-                      }}
-                      className="text-xs text-[#F8F7F4]/60 hover:text-[#E0A458]"
+                      onClick={onLogout}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458]"
                     >
-                      {authMode === 'login' ? '还没有账号？点击注册' : '已有账号？直接登录'}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-45 whitespace-nowrap"
-                    >
-                      {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                      {authMode === 'register' ? '完成注册并登录' : '立即登录'}
+                      <LogOut className="h-3.5 w-3.5" />
+                      退出登录
                     </button>
                   </div>
-                </form>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#141416] p-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E0A458]/15 text-[#E0A458]">
-                        <UserCheck className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-[#F8F7F4]">
-                          {currentUser.displayName}{' '}
-                          <span className="font-mono text-xs font-normal text-[#F8F7F4]/55">
-                            (@{currentUser.username})
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-xs text-[#F8F7F4]/60">
-                          已登录 · 重置练习记录将直接验证该账号的登录密码
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {!currentUser.wechatBound && (
-                        <button
-                          onClick={() => {
-                            setTab('wechat');
-                            setErrorMsg(null);
-                            setSuccessMsg(null);
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/50 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20 whitespace-nowrap"
-                        >
-                          <Link2 className="h-3.5 w-3.5" />
-                          绑定微信 / 同步进度
-                        </button>
-                      )}
-                      <button
-                        onClick={onLogout}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458] whitespace-nowrap shrink-0"
-                      >
-                        <LogOut className="h-3.5 w-3.5" />
-                        退出登录
-                      </button>
-                    </div>
-                  </div>
-
-                  <form
-                    onSubmit={handleSetPassword}
-                    className="space-y-3 rounded-xl border border-white/10 bg-[#141416] p-4"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#F8F7F4]">
-                      <KeyRound className="h-3.5 w-3.5 text-[#E0A458]" />
-                      修改登录密码（同步更新重置验证密码）
-                    </div>
-                    {currentUser.hasPassword && (
-                      <input
-                        type="password"
-                        required
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        placeholder="请输入当前登录密码"
-                        className="w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                      />
-                    )}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="新密码（至少 6 位）"
-                        className="w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                      />
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={confirmNewPassword}
-                        onChange={(e) => setConfirmNewPassword(e.target.value)}
-                        placeholder="再次确认新密码"
-                        className="w-full rounded-lg border border-white/12 bg-[#111113] px-3 py-2 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/30 focus:border-[#E0A458] focus:outline-none"
-                      />
-                    </div>
-                    <div className="flex justify-end">
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-3.5 py-1.5 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-45 whitespace-nowrap"
-                      >
-                        {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                        保存新密码
-                      </button>
-                    </div>
-                  </form>
                 </div>
               )}
             </div>

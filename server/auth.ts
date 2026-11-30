@@ -334,16 +334,44 @@ export function registerAuthRoutes(app: Express): void {
   app.post('/api/auth/reset-progress', async (req: Request, res: Response) => {
     const user = resolveAuthenticatedUser(req);
     if (!user) {
-      res.status(401).json({ error: '请先登录或注册账号密码，再执行全部记录重置。' });
+      res.status(401).json({ error: '请先用微信授权登录，再执行全部记录清空。' });
       return;
     }
-    const { password } = req.body as { password?: string };
-    if (!user.passwordHash) {
-      res.status(400).json({ error: '当前账号尚未设置密码，请先设置密码后再重置。' });
+    const { pin } = req.body as { pin?: string };
+    const code = String(pin ?? '').trim();
+    if (!/^\d{4,6}$/.test(code)) {
+      res.status(400).json({ error: '请输入 4–6 位数字二级密码。' });
       return;
     }
-    if (!verifyPasswordHash(password ?? '', user.passwordHash)) {
-      res.status(403).json({ error: '密码错误：重置全部历史练习记录失败。' });
+
+    // 二级密码由小程序设置并保存在云端 state.pinHash，这里取最新值校验
+    let miniState = (user.miniState ?? null) as Record<string, unknown> | null;
+    if (user.wechatOpenId && isBridgeConfigured()) {
+      try {
+        const out = await callBridge<{ state: unknown; updatedAt: number }>('webBridgeGetState', {
+          openid: user.wechatOpenId,
+        });
+        miniState = (out.state as Record<string, unknown>) ?? miniState;
+        user.miniState = out.state ?? null;
+        user.miniStateUpdatedAt = Number(out.updatedAt) || Date.now();
+      } catch (err) {
+        console.warn('[auth] 读取云端二级密码失败：', err instanceof Error ? err.message : err);
+      }
+    }
+
+    const pinHash = miniState && typeof miniState.pinHash === 'string' ? miniState.pinHash : '';
+    if (!pinHash) {
+      res.status(400).json({
+        error: '尚未设置二级密码。请打开小程序「我的 → 账号与安全 → 二级密码」设置 4–6 位数字后再试。',
+      });
+      return;
+    }
+    const expected = crypto
+      .createHash('sha256')
+      .update('chem9701:' + code)
+      .digest('hex');
+    if (expected !== pinHash) {
+      res.status(403).json({ error: '二级密码错误：未清除任何记录。' });
       return;
     }
 
