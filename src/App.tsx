@@ -6,6 +6,7 @@ import {
   DownloadCloud,
   FlaskConical,
   LayoutDashboard,
+  Layers,
   LogIn,
   Menu,
   Play,
@@ -51,6 +52,7 @@ import { OverviewView } from './components/OverviewView.tsx';
 import { PaperDownloaderView } from './components/PaperDownloaderView.tsx';
 import { ChapterModuleView } from './components/ChapterModuleView.tsx';
 import { MockExamSetupView } from './components/MockExamSetupView.tsx';
+import { SelfSelectView } from './components/SelfSelectView.tsx';
 import { AnalyticsAndPlanView } from './components/AnalyticsAndPlanView.tsx';
 import { ClipboardCheck, GraduationCap } from 'lucide-react';
 import { QuizWorkspace } from './components/QuizWorkspace.tsx';
@@ -463,6 +465,17 @@ export default function App() {
     });
   }
 
+  function handleStartSelfSelectBooklet(questions: Question[], title: string, subtitle: string) {
+    if (!questions.length) return;
+    startQuizSession({
+      id: `quiz-selfselect-${Date.now()}`,
+      title,
+      subtitle,
+      mode: 'practice',
+      questions,
+    });
+  }
+
   function handleStartQuickMock() {
     const preset = MOCK_PRESETS[0]; // AS 小模考 (10 选择 + ~15 分简答小问)
     const built = buildPresetMockPaper(preset, allQuestions, {
@@ -548,6 +561,7 @@ export default function App() {
   const navItems: Array<{ id: AppView; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: '总览工作台', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'practice', label: '30 章节基础练习', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'selfselect', label: '章节自选', icon: <Layers className="h-4 w-4" /> },
     { id: 'mock', label: '模拟考与跨章练习', icon: <Award className="h-4 w-4" /> },
     { id: 'homework', label: '作业中心', icon: <ClipboardCheck className="h-4 w-4" /> },
     { id: 'teacher', label: '教师批改工作台', icon: <GraduationCap className="h-4 w-4" /> },
@@ -834,6 +848,12 @@ export default function App() {
                 setFocusMockModules(true);
                 setActiveView('mock');
               }}
+            />
+          ) : activeView === 'selfselect' ? (
+            <SelfSelectView
+              questions={allQuestions}
+              statsMap={statsMap}
+              onStartBooklet={handleStartSelfSelectBooklet}
             />
           ) : activeView === 'mock' ? (
             <MockExamSetupView

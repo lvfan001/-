@@ -84,3 +84,41 @@ export function isBookletDone(
     booklet.questionIds.every((id) => (statsMap[id]?.attempts ?? 0) > 0)
   );
 }
+
+// —— 章节自选：8 个预设分组（与小程序的 gen-cloud-data.ts 保持一致） ——
+export interface SelfSelectPreset {
+  id: string;
+  titleZh: string;
+  level: 'AS' | 'A2';
+  chapterIds?: number[];
+  topics?: string[];
+  mode: 'cross' | 'single' | 'topic';
+}
+
+export const SELF_SELECT_PRESETS: SelfSelectPreset[] = [
+  { id: 'ss-as-physical', titleZh: 'AS 物化', level: 'AS', chapterIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], mode: 'cross' },
+  { id: 'ss-as-inorganic', titleZh: 'AS 无机', level: 'AS', chapterIds: [10, 11, 12, 13], mode: 'cross' },
+  { id: 'ss-as-organic', titleZh: 'AS 有机', level: 'AS', chapterIds: [14, 15, 16, 17, 18], mode: 'cross' },
+  { id: 'ss-as-analytical', titleZh: 'AS 分化', level: 'AS', topics: ['ms', 'ir'], mode: 'topic' },
+  { id: 'ss-a2-physical', titleZh: 'A2 物化', level: 'A2', chapterIds: [19, 20, 21, 22, 23], mode: 'cross' },
+  { id: 'ss-a2-inorganic', titleZh: 'A2 无机', level: 'A2', chapterIds: [24], mode: 'single' },
+  { id: 'ss-a2-organic', titleZh: 'A2 有机', level: 'A2', chapterIds: [25, 26, 27, 28, 29], mode: 'cross' },
+  { id: 'ss-a2-analytical', titleZh: 'A2 分化', level: 'A2', chapterIds: [30], mode: 'single' },
+];
+
+export function selfSelectPool(questions: Question[], m: SelfSelectPreset): Question[] {
+  if (m.mode === 'topic') {
+    const ts = m.topics || [];
+    return questions.filter((q) => (q.topics || []).some((t) => ts.includes(t)));
+  }
+  const ids = new Set(m.chapterIds || []);
+  if (m.mode === 'single') {
+    return questions.filter((q) => q.chapters.length === 1 && ids.has(q.chapters[0]));
+  }
+  return questions.filter((q) => q.chapters.length >= 2 && q.chapters.every((c) => ids.has(c)));
+}
+
+export function selfSelectCrossPool(questions: Question[], chapterIds: number[]): Question[] {
+  const ids = new Set(chapterIds);
+  return questions.filter((q) => q.chapters.length >= 2 && q.chapters.every((c) => ids.has(c)));
+}

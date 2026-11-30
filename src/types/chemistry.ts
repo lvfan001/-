@@ -67,6 +67,7 @@ export interface Question {
   sourceUrl?: string;
   chapters: number[]; // length 1 -> single chapter; length >= 2 -> module practice
   moduleId?: string;
+  topics?: string[]; // 主题标签：'ms' 质谱 / 'ir' 红外（仅章节自选「分化」模块用）
   type: QuestionType;
   marks: number;
   promptEn: string;
@@ -216,6 +217,7 @@ export type AppView =
   | 'overview'
   | 'papers'
   | 'practice'
+  | 'selfselect'
   | 'mock'
   | 'analytics'
   | 'homework'

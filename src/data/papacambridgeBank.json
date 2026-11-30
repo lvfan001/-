@@ -1396,7 +1396,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s18_11-q31",
@@ -3215,7 +3218,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w18_11-q31",
@@ -5032,7 +5038,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-m18_12-q31",
@@ -6588,7 +6597,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/M/J/18 Q30 Mark Scheme key: C (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/18 Q30）：正确选项为 C。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w18_12-q1",
@@ -7689,7 +7701,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/O/N/18 Q30 Mark Scheme key: C (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/18 Q30）：正确选项为 C。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s18_13-q1",
@@ -9046,7 +9061,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s18_13-q31",
@@ -10557,6 +10575,9 @@
       "O",
       "M1 ANY ester group AND valid C4H4O4 molecule",
       "M2 correct cyclic structure"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -11032,6 +11053,9 @@
       "adipic acid would have absorption at 1040–1300 (cm ) because of C—O (and cyclohexene would not)",
       "–1",
       "adipic acid would have absorption at 1640–1750 (cm ) because of C=O (and cyclohexene would not)"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -11151,7 +11175,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/M/J/18 Q2(a) (Atomic Structure & Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/18 Q2(a)），考查知识点：Ch 01 原子结构（亚原子粒子与同位素） + Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Core"
+    "difficulty": "Core",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s18_22-q2b",
@@ -11868,7 +11895,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/O/N/18 Q3(c) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/18 Q3(c)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w18_22-q4a",
@@ -17406,7 +17436,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "D"
+    "correctOption": "D",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s19_11-q3",
@@ -18399,7 +18432,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s19_11-q25",
@@ -20478,7 +20514,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "D"
+    "correctOption": "D",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w19_11-q31",
@@ -22285,7 +22324,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-m19_12-q31",
@@ -22829,7 +22871,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/M/J/19 Q2 Mark Scheme key: B (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/19 Q2）：正确选项为 B。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Core"
+    "difficulty": "Core",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s19_12-q7",
@@ -23470,7 +23515,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/M/J/19 Q30 Mark Scheme key: C (Alcohols, Esters and Carboxylic Acids & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/19 Q30）：正确选项为 C。考查知识点：Ch 17 醇、酯与羧酸的性质与反应 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w19_12-q1",
@@ -24528,7 +24576,10 @@
     "correctOption": "A",
     "explanationEn": "Official CAIE 9701/12/O/N/19 Q30 Mark Scheme key: A (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/19 Q30）：正确选项为 A。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s19_13-q1",
@@ -24618,7 +24669,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s19_13-q3",
@@ -26299,7 +26353,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s19_21-q1a",
@@ -27428,6 +27485,9 @@
       "AND",
       "curly arrow from lone pair in the intermediate to H +",
       "4(c)(viii) catalyst 1"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -27863,6 +27923,9 @@
       "3(d) M1 compound P 3",
       "M2 (absorption at) 2250 cm –1 AND C ≡ N (stretch)",
       "M3 (absorption at) 3100–3700 cm –1 AND O—H (stretch)"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -28599,6 +28662,9 @@
       "1(b)(ii) M1 giant (molecule) 3",
       "M2 strong covalent bonds (between atoms / particles)",
       "M3 no mobile charged particles / carriers"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -29075,6 +29141,9 @@
       "low er (positive) inductive effect / lower (+)I",
       "OR",
       "inductive effect of less alkyl groups"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -29139,6 +29208,9 @@
       "1(b) M1 x / 100 ⋅ 32 + (100– x / 100 ⋅ 34) = 32.09 3",
       "M2 (32 x + 3400 – 34 x ) = 3209 so x = 95.5",
       "M3 S 32 95.5% AND S 34 4.5%"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -29976,6 +30048,9 @@
       "AND",
       "curly arrow from lone pair in the intermediate to H +",
       "4(c)(viii) catalyst 1"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -36516,7 +36591,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "A"
+    "correctOption": "A",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s20_11-q30",
@@ -38695,7 +38773,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w20_11-q38",
@@ -39869,7 +39950,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-m20_12-q24",
@@ -41185,7 +41269,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/M/J/20 Q21 Mark Scheme key: C (Atoms, Molecules and Stoichiometry & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/20 Q21）：正确选项为 C。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s20_12-q22",
@@ -42573,7 +42660,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/O/N/20 Q30 Mark Scheme key: C (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/20 Q30）：正确选项为 C。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s20_13-q1",
@@ -42888,7 +42978,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s20_13-q8",
@@ -43705,7 +43798,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s20_13-q26",
@@ -44416,6 +44512,9 @@
     "markSchemePoints": [
       "1(a)(i) (different) number of neutrons. 1",
       "1(a)(ii) the relative abundance / % abundance of (each) the isotopes. 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -45122,6 +45221,9 @@
       "absence of peak at 1650 (cm -1 ) as no longer any C=C present (in Y )",
       "AND",
       "appearance of peak (in Y ) at (any value / range of values) between 1670-1740(cm -1 ) due to C=O"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -45547,6 +45649,9 @@
       "• absorption 2200–2250 (cm –1 ) shows presence of C ≡ N",
       "• lack of absorption at 1680–1730 (cm –1 ) shows lack of C=O",
       "• lack of absorption at 2500–3000 (cm –1 ) shows lack of RCO2–H / O–H in RCO2H"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -46198,6 +46303,9 @@
       "M3 absorption only seen in spectrum of T :",
       "(different) T shows an absorption at 1500–1680 (cm –1 ) because of C=C",
       "(different) T shows an absorption at 3000–3100 (cm –1 ) because of (C=)C–H"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -46234,7 +46342,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/M/J/20 Q1(a) (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/20 Q1(a)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Core"
+    "difficulty": "Core",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s20_22-q1b",
@@ -46265,7 +46376,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/M/J/20 Q1(b) (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/20 Q1(b)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Core"
+    "difficulty": "Core",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s20_22-q1c",
@@ -47275,7 +47389,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/O/N/20 Q4(d) (Atoms, Molecules and Stoichiometry & Hydrocarbons & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/20 Q4(d)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算 + Ch 15 烃类：烷烃与烯烃反应机理 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s20_23-q1a",
@@ -47417,6 +47534,9 @@
       "M1 mass of one mol (of atoms) of an isotope",
       "M2 relative / compared to 1/12 (the mass) of 1 mol of C-12 OR",
       "in which one mol C-12 (atom / isotope) has a mass of (exactly) 12 g"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -47453,6 +47573,9 @@
       "OR",
       "% ab of 65 Cu = x (1- x )/100 × 63) + x/ 100 × 65) = 63.55 so x = 27.5",
       "M2 calculation of abundance of other isotope by 100- x"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -53132,7 +53255,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "A"
+    "correctOption": "A",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w21_11-q2",
@@ -54444,7 +54570,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w21_11-q31",
@@ -56537,7 +56666,10 @@
     "explanationEn": "Official CAIE 9701/12/M/J/21 Q30 Mark Scheme key: D (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/21 Q30）：正确选项为 D。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-cross-syllabus"
+    "moduleId": "mod-cross-syllabus",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s21_12-q31",
@@ -56953,7 +57085,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/O/N/21 Q30 Mark Scheme key: B (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/21 Q30）：正确选项为 B。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w21_12-q31",
@@ -57270,7 +57405,10 @@
     "correctOption": "D",
     "explanationEn": "Official CAIE 9701/13/M/J/21 Q30 Mark Scheme key: D (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/13/M/J/21 Q30）：正确选项为 D。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s21_13-q31",
@@ -57360,6 +57498,9 @@
       "M1 no mole ethanedioic acid 0.18 / 90 = 0.0020",
       "M2 no mole ethanedioic acid × 2 0.0020 × 2 = 0.0040 1",
       "M3 no mole ethanedioic acid × 6.02 × 10 23 2.4 × 10 21 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -58611,6 +58752,9 @@
       "M3 No COOH / carboxylic acid and No OH / alcohol in D (but present in C)",
       "OR",
       "COOH / carboxylic acid and OH / alcohol reacted /lost (in C to form D)"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -58927,7 +59071,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/F/M/21 Q3(c) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/F/M/21 Q3(c)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-m21_22-q4a",
@@ -59495,7 +59642,10 @@
     "explanationEn": "Official CAIE 9701/22/O/N/21 Q3(d) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/21 Q3(d)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Challenging",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s21_23-q1a",
@@ -63853,7 +64003,10 @@
     "correctOption": "D",
     "explanationEn": "Official CAIE 9701/11/O/N/22 Q40 Mark Scheme key: D (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/11/O/N/22 Q40）：正确选项为 D。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-m22_12-q22",
@@ -63988,7 +64141,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/F/M/22 Q40 Mark Scheme key: B (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/F/M/22 Q40）：正确选项为 B。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s22_12-q1",
@@ -65733,7 +65889,10 @@
     "explanationEn": "Official CAIE 9701/12/M/J/22 Q40 Mark Scheme key: D (Atoms, Molecules and Stoichiometry & Alcohols, Esters and Carboxylic Acids & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/22 Q40）：正确选项为 D。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算 + Ch 17 醇、酯与羧酸的性质与反应 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-cross-syllabus"
+    "moduleId": "mod-cross-syllabus",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w22_12-q3",
@@ -67797,6 +67956,9 @@
       "1(e)(iii) M1 (magnesium isotopes have) identical chemical properties 2",
       "AND same electron(ic) arrangement / configuration",
       "M2 different physical properties AND different number of neutrons"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -68246,6 +68408,9 @@
       "57 COCH2CH3 + OR C3H5O + OR CH2COCH3 +",
       "identity of Z pentan-3-one pentan-2-one",
       "/ CH3CH2COCH2CH3 / CH3COCH2CH2CH3"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -68287,6 +68452,9 @@
       "/ 69.723 =",
       "100",
       "60.13% 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -68822,6 +68990,9 @@
       "------------------------------------------------------------------------------------------------------",
       "M1 absorptions will overlap / be similar / the same / indistinguishable",
       "M2 both have some bonds in similar environments owtte 1"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -68853,6 +69024,9 @@
     "markSchemePoints": [
       "5(c) 100 / 1.1 ÷ 95.5 / 3.15 = 3 carbon atoms 1",
       "1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -69316,7 +69490,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/M/J/22 Q6(c) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/22 Q6(c)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w22_22-q1a",
@@ -69528,7 +69705,11 @@
     ],
     "explanationEn": "Official CAIE 9701/22/O/N/22 Q3(c) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/22 Q3(c)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Challenging"
+    "difficulty": "Challenging",
+    "topics": [
+      "ms",
+      "ir"
+    ]
   },
   {
     "id": "pc-s22_23-q1a",
@@ -69697,6 +69878,9 @@
       "M2 nucleon no – atomic no",
       "ALLOW ecf from M1",
       "M3 electronic arrangement"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -70085,6 +70269,9 @@
       "5(b)(iii) m / e = 29: C2H5 + 3",
       "m / e = 49: CH2C l +",
       "name of Z: chloroethane"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -74196,7 +74383,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/F/M/23 Q38 Mark Scheme key: C (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/F/M/23 Q38）：正确选项为 C。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s23_12-q1",
@@ -75884,7 +76074,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/M/J/23 Q40 Mark Scheme key: B (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/23 Q40）：正确选项为 B。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w23_12-q1",
@@ -77577,7 +77770,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/O/N/23 Q40 Mark Scheme key: B (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/23 Q40）：正确选项为 B。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s23_13-q26",
@@ -79342,7 +79538,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w23_13-q40",
@@ -79388,7 +79587,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "A"
+    "correctOption": "A",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s23_21-q1a",
@@ -79879,6 +80081,9 @@
     "markSchemePoints": [
       "3(f) M1 m/e 164 (CF2 35 C l 79 Br) + 2",
       "M2 m/e 166 (CF2 37 C l 79 Br) + AND (CF2 35 C l 81 Br) +"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -80597,6 +80802,9 @@
       " = 5(.04)",
       "48.7 1.1",
       "M r = 5  12 + 10  1 = 70 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -80945,7 +81153,11 @@
     "explanationEn": "Official CAIE 9701/22/F/M/23 Q4(d) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/F/M/23 Q4(d)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ms",
+      "ir"
+    ]
   },
   {
     "id": "pc-s23_22-q1b",
@@ -81349,7 +81561,10 @@
     "explanationEn": "Official CAIE 9701/22/M/J/23 Q5(d) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/23 Q5(d)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Challenging",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w23_22-q1a",
@@ -81558,7 +81773,10 @@
     "explanationEn": "Official CAIE 9701/22/O/N/23 Q3(c) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/23 Q3(c)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Challenging",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w23_22-q3d",
@@ -81595,7 +81813,10 @@
     "explanationEn": "Official CAIE 9701/22/O/N/23 Q3(d) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/23 Q3(d)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s23_23-q1a",
@@ -81663,6 +81884,9 @@
       "1(b)(i) (the mass of) one twelfth of the mass of a C-12 / 12 C atom (or isotope) 1",
       "1(b)(ii) average mass of the isotopes of an element compared to the unified atomic mass unit 1",
       "1(b)(iii) (62.93  69.15) ൊ 100 + (64.928  30.85) ൊ 100 = 63.55 / 63.546 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -81693,6 +81917,9 @@
     "difficulty": "Core",
     "markSchemePoints": [
       "1(c) 63 Cu 2+ 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -82214,6 +82441,9 @@
       "M3 curly arrow from lone pair of electrons on O to H + AND correct organic product (+ CN ─ )",
       "6(b)(iii) heat + conc. sulfuric acid / conc. phosphoric acid OR heat + A l 2O3 1",
       "6(b)(iv) S C ≡ N AND T C=C 1"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -88259,7 +88489,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w24_11-q1",
@@ -90071,7 +90304,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "A"
+    "correctOption": "A",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-m24_12-q1",
@@ -92134,7 +92370,10 @@
     "explanationEn": "Official CAIE 9701/12/M/J/24 Q40 Mark Scheme key: A (Alcohols, Esters and Carboxylic Acids & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/24 Q40）：正确选项为 A。考查知识点：Ch 17 醇、酯与羧酸的性质与反应 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-w24_12-q1",
@@ -93963,7 +94202,10 @@
     "correctOption": "A",
     "explanationEn": "Official CAIE 9701/12/O/N/24 Q40 Mark Scheme key: A (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/24 Q40）：正确选项为 A。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s24_13-q1",
@@ -95779,7 +96021,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "D"
+    "correctOption": "D",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s24_21-q1a",
@@ -96452,6 +96697,10 @@
       "M2 uses data to show 2OH groups",
       "6(c)(iv) M1 Y will have absorption / peak / trough between 1670–1740 due to C=O ( Q will not) 2",
       "M2 Q will have absorption / peak / trough between 3200–3600 due to O-H ( Y will not)"
+    ],
+    "topics": [
+      "ms",
+      "ir"
     ]
   },
   {
@@ -96560,6 +96809,9 @@
       "1(c)(ii) 190.96×15.18 + 192.96×34.82 1",
       "50.00",
       "= 192.35 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -97122,6 +97374,9 @@
       "4(f)(ii) compound A 1",
       "AND",
       "absorption at 2200–2250 cm –1 indicates C≡N"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -97838,7 +98093,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/O/N/24 Q1(b) (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/24 Q1(b)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Challenging"
+    "difficulty": "Challenging",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w24_22-q2b",
@@ -98833,6 +99091,9 @@
       "F",
       "M1 peak shown around 2850–2950 labelled F AND (corresponds to) C—H",
       "M2 peak shown around 3200–3600 labelled G AND (corresponds to) O—H (in hydroxy(l) / alcohol)"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -104873,7 +105134,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/11/M/J/25 Q40 Mark Scheme key: C (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/11/M/J/25 Q40）：正确选项为 C。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w25_11-q1",
@@ -106682,7 +106946,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "D"
+    "correctOption": "D",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-m25_12-q1",
@@ -108517,7 +108784,10 @@
     "correctOption": "D",
     "explanationEn": "Official CAIE 9701/12/F/M/25 Q40 Mark Scheme key: D (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方答案（9701/12/F/M/25 Q40）：正确选项为 D。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s25_12-q1",
@@ -110290,7 +110560,10 @@
     "correctOption": "B",
     "explanationEn": "Official CAIE 9701/12/M/J/25 Q40 Mark Scheme key: B (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/25 Q40）：正确选项为 B。考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w25_12-q1",
@@ -112122,7 +112395,10 @@
     "explanationEn": "Official CAIE 9701/12/O/N/25 Q40 Mark Scheme key: D (Alcohols, Esters and Carboxylic Acids & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/O/N/25 Q40）：正确选项为 D。考查知识点：Ch 17 醇、酯与羧酸的性质与反应 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s25_13-q1",
@@ -113938,7 +114214,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "A"
+    "correctOption": "A",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s25_14-q1",
@@ -115746,7 +116025,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-w25_14-q1",
@@ -117561,7 +117843,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s25_21-q1a",
@@ -117769,6 +118054,9 @@
       "particle number of particles in one atom of 56 Fe",
       "protons 26",
       "nucleons 56"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -118073,6 +118361,9 @@
       "3200 – 3650 O – H hydroxy / alcohols",
       "2850 – 2950 C – H alkane",
       "1710 – 1750 C=O ester"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -118362,6 +118653,9 @@
       "1(a)(ii) ( 54 Cr has two) more neutrons (than 52 Cr) 1",
       "1(a)(iii) (relative) abundance (of each isotope) 1",
       "1(a)(iv) The fourth isotope has any value of RIM less than 51.996 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -118782,6 +119076,9 @@
       "3(e)(i) 1",
       "3(e)(ii) M1 absorption labelled at approx. 3000 cm – 1 identified as O — H 2",
       "M2 absorption labelled at approx. 1720 cm – 1 identified as C=O"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -118896,6 +119193,9 @@
       "OR X would NOT have significant peak at 42 due to [(CH 3 ) 2 C + ] / C 3 H 6 +",
       "4(c)(iii) ([M+1] + / 34.7  100 / 1.1 = 6) 1",
       "[M+1] + = 2.29"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -118961,7 +119261,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/F/M/25 Q1(d) (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/F/M/25 Q1(d)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-m25_22-q2c",
@@ -119227,7 +119530,10 @@
     ],
     "explanationEn": "Official CAIE 9701/22/M/J/25 Q2(a) (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方评分标准（9701/22/M/J/25 Q2(a)），考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Challenging"
+    "difficulty": "Challenging",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s25_22-q2c",
@@ -119775,7 +120081,11 @@
     "explanationEn": "Official CAIE 9701/22/O/N/25 Q4(d) (Carbonyl Compounds).",
     "explanationZh": "CAIE 官方评分标准（9701/22/O/N/25 Q4(d)），考查知识点：Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Challenging",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ms",
+      "ir"
+    ]
   },
   {
     "id": "pc-s25_23-q1a",
@@ -120227,6 +120537,9 @@
       "• D C – O ester",
       "2 points = 1 mark, all 4 points = 2 marks",
       "5(b)(vi) 1"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
@@ -121061,6 +121374,9 @@
       "M2 10",
       "6(c)(ii) C 10 H 18 1",
       "6(c)(iii) (C 4 H 9 ) + 1"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -121426,6 +121742,9 @@
       "4(a)(vi) 2",
       "M1",
       "M2"
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -129618,7 +129937,11 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ms",
+      "ir"
+    ]
   },
   {
     "id": "pc-m26_12-q1",
@@ -131442,7 +131765,10 @@
     "explanationEn": "Official CAIE 9701/12/F/M/26 Q40 Mark Scheme key: C (Alcohols, Esters and Carboxylic Acids & Carbonyl Compounds).",
     "explanationZh": "CAIE 官方答案（9701/12/F/M/26 Q40）：正确选项为 C。考查知识点：Ch 17 醇、酯与羧酸的性质与反应 + Ch 18 羰基化合物：醛与酮的鉴别及加成。",
     "difficulty": "Standard",
-    "moduleId": "mod-as-organic"
+    "moduleId": "mod-as-organic",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s26_12-q1",
@@ -133228,7 +133554,10 @@
     "correctOption": "C",
     "explanationEn": "Official CAIE 9701/12/M/J/26 Q40 Mark Scheme key: C (Atoms, Molecules and Stoichiometry).",
     "explanationZh": "CAIE 官方答案（9701/12/M/J/26 Q40）：正确选项为 C。考查知识点：Ch 03 化学计量学、质谱相对质量与摩尔计算。",
-    "difficulty": "Standard"
+    "difficulty": "Standard",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s26_13-q1",
@@ -135004,7 +135333,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "B"
+    "correctOption": "B",
+    "topics": [
+      "ir"
+    ]
   },
   {
     "id": "pc-s26_13-q40",
@@ -135049,7 +135381,10 @@
         "text": "D（见原卷截图）"
       }
     ],
-    "correctOption": "C"
+    "correctOption": "C",
+    "topics": [
+      "ms"
+    ]
   },
   {
     "id": "pc-s26_14-q1",
@@ -137951,6 +138286,9 @@
       "Trace ID: PC-AA63FADFC0",
       "Re-uploading, mirroring or re-hosting this file on any other website or domain is unauthorised and traceable.",
       "Licensed for hosting on papacambridge.com only."
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -139401,6 +139739,9 @@
       "Trace ID: PC-9A1EDC198C",
       "Re-uploading, mirroring or re-hosting this file on any other website or domain is unauthorised and traceable.",
       "Licensed for hosting on papacambridge.com only."
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -140270,6 +140611,9 @@
       "Trace ID: PC-B7F35882B9",
       "Re-uploading, mirroring or re-hosting this file on any other website or domain is unauthorised and traceable.",
       "Licensed for hosting on papacambridge.com only."
+    ],
+    "topics": [
+      "ms"
     ]
   },
   {
@@ -140943,6 +141287,9 @@
       "Re-uploading, mirroring or re-hosting this file on any other website or domain is unauthorised and traceable.",
       "Licensed for hosting on papacambridge.com only.",
       "Question Answer Marks Guidance"
+    ],
+    "topics": [
+      "ir"
     ]
   },
   {
