@@ -87,7 +87,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
 
   const start = () => {
     if (!reshuffledPaper.length) return;
-    const subtitle = `${reshuffledPaper.length} 题 · 选择 ${mcqCount} 排前 · 简答 ${structuredCount} 排后 · 自动组卷`;
+    const subtitle = `${reshuffledPaper.length} 题 · 选择 ${mcqCount} · 简答 ${structuredCount}`;
     onStartBooklet(reshuffledPaper, currentTitle, subtitle);
   };
 
@@ -98,9 +98,6 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
           MODULE 03 · CROSS-CHAPTER SELF-SELECT (EXAM SCOPE)
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#F8F7F4]">章节自选</h1>
-        <p className="mt-1.5 max-w-3xl text-sm text-[#F8F7F4]/65">
-          自选章节作为考试范围，自动抽题组成一张模拟试卷；综合题安排在卷末，选择题在前、简答题在后。
-        </p>
       </div>
 
       {/* 预设分组 */}
@@ -130,9 +127,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
 
       {/* 自由勾选 */}
       <section className="rounded-xl border border-white/10 bg-[#18181A] p-4">
-        <div className="text-xs font-semibold text-[#F8F7F4]/85">
-          {presetId ? '本分组涵盖章节（点击可切换自由勾选）' : '自由勾选章节（考试范围）'}
-        </div>
+        <div className="text-xs font-semibold text-[#F8F7F4]/85">自由勾选章节</div>
 
         {presetId ? (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -180,11 +175,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
         )}
 
         <div className="mt-3 text-xs font-medium text-[#E0A458]">
-          {selected.size === 0 && !presetId ? (
-            '请选择预设分组或至少勾选 1 个章节'
-          ) : (
-            `已选 ${presetId ? '分组' : selected.size + ' 章'} · 共 ${pools.union.length} 题`
-          )}
+          {pools.union.length > 0 ? `共 ${pools.union.length} 题` : '请至少勾选 1 个章节'}
         </div>
       </section>
 
@@ -214,7 +205,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
           <div className="mt-4 rounded-lg bg-white/[0.04] px-4 py-3">
             <div className="text-sm font-semibold text-[#F8F7F4]">{currentTitle}</div>
             <div className="mt-1 text-xs text-[#F8F7F4]/60">
-              共 {reshuffledPaper.length} 题 · 选择 {mcqCount} 排前 · 简答 {structuredCount} 排后 · 题号连续
+              共 {reshuffledPaper.length} 题 · 选择 {mcqCount} · 简答 {structuredCount}
             </div>
           </div>
 
