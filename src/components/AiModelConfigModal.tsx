@@ -194,6 +194,36 @@ export function AiModelConfigModal({
       } finally {
         setSaving(false);
       }
+
+      // 已绑定微信时，直接写入云开发 grading_configs：小程序无需再粘贴 GRD1-... 同步码
+      void fetch('/api/auth/wechat-bridge/grading-config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          baseUrl: saved.text.baseUrl,
+          apiKey: saved.text.apiKey,
+          model: saved.text.model,
+          visionModel: saved.vision.model,
+          visionBaseUrl: saved.vision.baseUrl,
+          visionApiKey: saved.vision.apiKey,
+        }),
+      })
+        .then(async (resp) => {
+          if (!resp.ok) return;
+          const data = (await resp.json()) as { ok?: boolean };
+          if (!data?.ok) return;
+          setBanner((prev) =>
+            prev && prev.type === 'ok'
+              ? { type: 'ok', text: `${prev.text} 已同步到微信小程序。` }
+              : prev
+          );
+        })
+        .catch(() => {
+          // 未绑定微信或云端不可用时静默降级，仍然保留同步码方式
+        });
     } else {
       setSaving(false);
       setBanner({ type: 'ok', text: '双模型配置已保存到当前浏览器（登录后可同步到后端）！' });

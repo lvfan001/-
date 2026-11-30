@@ -95,6 +95,8 @@ export interface AuthUser {
   displayName: string;
   hasPassword: boolean;
   createdAt: string;
+  /** 是否已绑定微信（绑定后网页 ↔ 小程序练习进度双向同步） */
+  wechatBound?: boolean;
 }
 
 export interface SessionSnapshot {

@@ -10,5 +10,12 @@ services:
         value: production
       - key: TEACHER_INVITE_CODES
         value: VACHEM
+      # 固定会话密钥：不要用 generateValue，否则每次部署都会让所有网页用户掉登录
       - key: AUTH_TOKEN_SECRET
-        generateValue: true
+        sync: false
+      # 云函数 HTTP 访问服务地址（云开发控制台 → 云函数 api → HTTP 访问服务）
+      - key: CLOUDBASE_API_URL
+        sync: false
+      # 与云函数环境变量 WEB_BRIDGE_SECRET 相同的 64 位 hex
+      - key: WEB_BRIDGE_SECRET
+        sync: false

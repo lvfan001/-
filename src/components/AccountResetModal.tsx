@@ -1,13 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   KeyRound,
+  Link2,
   Loader2,
   LogIn,
   LogOut,
+  QrCode,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
+  Smartphone,
   Trash2,
   UserCheck,
   UserPlus,
@@ -61,7 +65,7 @@ export function AccountResetModal({
   onRollbackLastSession,
   onFullResetConfirmed,
 }: AccountResetModalProps) {
-  const [tab, setTab] = useState<'account' | 'reset'>(initialTab);
+  const [tab, setTab] = useState<'account' | 'wechat' | 'reset'>(initialTab);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   const [username, setUsername] = useState('');
@@ -81,6 +85,162 @@ export function AccountResetModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // ---- 微信授权同步登录 ----
+  const [wechatMode, setWechatMode] = useState<'login' | 'bind'>('login');
+  const [wechatPhase, setWechatPhase] = useState<
+    'idle' | 'starting' | 'waiting' | 'confirmed' | 'conflict' | 'expired' | 'error'
+  >('idle');
+  const [wechatSession, setWechatSession] = useState<{
+    sessionId: string;
+    code: string;
+    qrDataUrl: string;
+    expiresIn: number;
+  } | null>(null);
+  const [wechatLeft, setWechatLeft] = useState(0);
+  const [wechatNotice, setWechatNotice] = useState<string | null>(null);
+  const [wechatConflict, setWechatConflict] = useState<{
+    userId: string;
+    displayName: string;
+    attempts: number;
+    questions: number;
+    mocks: number;
+  } | null>(null);
+  const [wechatMerge, setWechatMerge] = useState(false);
+  const startedRef = useRef(false);
+
+  const startWechatFlow = async (mode: 'login' | 'bind') => {
+    setWechatMode(mode);
+    setWechatPhase('starting');
+    setWechatNotice(null);
+    setWechatConflict(null);
+    setWechatMerge(false);
+    setWechatSession(null);
+    try {
+      const resp = await fetch('/api/auth/wechat-bridge/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setWechatPhase('error');
+        setWechatNotice(data.error || '暂时无法生成授权确认码，请稍后重试。');
+        return;
+      }
+      setWechatSession({
+        sessionId: data.sessionId,
+        code: String(data.code || ''),
+        qrDataUrl: String(data.qrDataUrl || ''),
+        expiresIn: Number(data.expiresIn) || 300,
+      });
+      setWechatLeft(Number(data.expiresIn) || 300);
+      setWechatPhase('waiting');
+    } catch (err) {
+      setWechatPhase('error');
+      setWechatNotice(`网络异常：${err instanceof Error ? err.message : '未知错误'}`);
+    }
+  };
+
+  // 进入微信页签时自动取码
+  useEffect(() => {
+    if (!isOpen) {
+      startedRef.current = false;
+      return;
+    }
+    if (tab === 'wechat' && wechatPhase === 'idle' && !startedRef.current) {
+      startedRef.current = true;
+      void startWechatFlow(currentUser ? 'bind' : 'login');
+    }
+  }, [isOpen, tab, wechatPhase, currentUser]);
+
+  // 倒计时
+  useEffect(() => {
+    if (wechatPhase !== 'waiting' || !wechatSession) return;
+    const timer = window.setInterval(() => {
+      setWechatLeft((v) => (v > 0 ? v - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [wechatPhase, wechatSession?.sessionId]);
+
+  useEffect(() => {
+    if (wechatPhase === 'waiting' && wechatSession && wechatLeft <= 0) {
+      setWechatPhase('expired');
+      setWechatNotice('确认码已过期，请重新获取。');
+    }
+  }, [wechatLeft, wechatPhase, wechatSession]);
+
+  // 每 2 秒轮询登录 / 绑定结果
+  useEffect(() => {
+    if (wechatPhase !== 'waiting' || !wechatSession) return;
+    let cancelled = false;
+
+    const tick = async () => {
+      try {
+        if (wechatMode === 'login') {
+          const resp = await fetch(
+            `/api/auth/wechat-bridge/poll?sessionId=${encodeURIComponent(wechatSession.sessionId)}`,
+            { headers: { 'Cache-Control': 'no-cache' } }
+          );
+          const data = await resp.json();
+          if (cancelled) return;
+          if (data.status === 'confirmed' && data.token) {
+            setWechatPhase('confirmed');
+            setWechatNotice('微信登录成功，已同步小程序端的练习与模考记录。');
+            onAuthSuccess(data.token, data.user as AuthUser, data.progress as SyncProgressData);
+            return;
+          }
+          if (data.status === 'expired' || data.status === 'invalid') {
+            setWechatPhase('expired');
+            setWechatNotice('确认码已失效，请重新获取。');
+          }
+          return;
+        }
+
+        const resp = await fetch('/api/auth/wechat-bridge/bind', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authToken ?? ''}`,
+          },
+          body: JSON.stringify({ sessionId: wechatSession.sessionId, merge: wechatMerge }),
+        });
+        const data = await resp.json();
+        if (cancelled) return;
+        if (resp.status === 409 && data.status === 'conflict') {
+          setWechatPhase('conflict');
+          setWechatConflict(data.conflict ?? null);
+          setWechatNotice(data.error || '该微信已有关联的网页账号，请选择是否合并。');
+          return;
+        }
+        if (!resp.ok) {
+          setWechatPhase('error');
+          setWechatNotice(data.error || '绑定失败，请稍后重试。');
+          return;
+        }
+        if (data.status === 'confirmed') {
+          setWechatPhase('confirmed');
+          setWechatNotice('已绑定微信，网页与小程序进度将双向同步。');
+          onUserUpdated(data.user as AuthUser);
+          onAuthSuccess(authToken ?? '', data.user as AuthUser, data.progress as SyncProgressData);
+          return;
+        }
+        if (data.status === 'expired' || data.status === 'invalid') {
+          setWechatPhase('expired');
+          setWechatNotice('确认码已失效，请重新获取。');
+        }
+      } catch {
+        // 轮询失败静默重试，避免打断用户
+      }
+    };
+
+    void tick();
+    const timer = window.setInterval(() => void tick(), 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [wechatPhase, wechatSession?.sessionId, wechatMode, wechatMerge, authToken]);
+
   useEffect(() => {
     if (isOpen) {
       setTab(initialTab);
@@ -89,6 +249,11 @@ export function AccountResetModal({
       setResetPassword('');
       setConfirmPassword('');
       setConfirmRollback(false);
+      setWechatPhase('idle');
+      setWechatSession(null);
+      setWechatConflict(null);
+      setWechatNotice(null);
+      setWechatMerge(false);
     }
   }, [isOpen, initialTab]);
 
@@ -251,7 +416,22 @@ export function AccountResetModal({
         </div>
 
         <div className="border-b border-white/[0.06] px-6 py-3">
-          <div className="inline-flex rounded-lg border border-white/10 bg-[#111113] p-1">
+          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-white/10 bg-[#111113] p-1">
+            <button
+              onClick={() => {
+                setTab('wechat');
+                setErrorMsg(null);
+                setSuccessMsg(null);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tab === 'wechat'
+                  ? 'bg-[#E0A458] text-[#111113] font-semibold'
+                  : 'text-[#F8F7F4]/60 hover:text-[#F8F7F4]'
+              }`}
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              {currentUser ? '微信同步与绑定' : '微信授权同步登录（推荐）'}
+            </button>
             <button
               onClick={() => {
                 setTab('account');
@@ -414,6 +594,197 @@ export function AccountResetModal({
                   </form>
                 )}
               </div>
+            </div>
+          ) : tab === 'wechat' ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#E0A458]/30 bg-[#E0A458]/[0.06] p-5">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E0A458]/15 text-[#E0A458]">
+                    <Smartphone className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-[#F8F7F4]">
+                      {currentUser
+                        ? currentUser.wechatBound
+                          ? '已绑定微信，双端进度实时同步'
+                          : '绑定微信，双端进度双向同步'
+                        : '微信授权同步登录（推荐）'}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#F8F7F4]/65">
+                      {currentUser?.wechatBound
+                        ? '当前账号已与微信小程序互通：网页做的题、模考与复习计划会自动同步到手机，小程序里的错题回炉排期也会带回来。'
+                        : '无需注册新账号。在手机上打开「9701Easytest」小程序 → 我的 → 授权登录网页端，输入下方 6 位确认码，即可沿用小程序里已有的练习、错题与模考记录。'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {wechatNotice && (
+                <div
+                  className={`flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+                    wechatPhase === 'confirmed'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      : wechatPhase === 'conflict'
+                        ? 'border-[#E0A458]/40 bg-[#E0A458]/10 text-[#E0A458]'
+                        : 'border-red-500/30 bg-red-500/10 text-red-300'
+                  }`}
+                >
+                  {wechatPhase === 'confirmed' ? (
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  ) : wechatPhase === 'conflict' ? (
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span>{wechatNotice}</span>
+                </div>
+              )}
+
+              {(wechatPhase === 'starting' || !wechatSession) && wechatPhase !== 'error' && (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#141416] py-12 text-xs text-[#F8F7F4]/60">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  正在生成授权确认码…
+                </div>
+              )}
+
+              {wechatPhase === 'error' && !wechatSession && (
+                <button
+                  onClick={() => void startWechatFlow(currentUser ? 'bind' : 'login')}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E0A458]/50 px-3 py-2 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/10"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  重新获取确认码
+                </button>
+              )}
+
+              {wechatSession && wechatPhase !== 'starting' && (
+                <>
+                  <div className="grid gap-5 rounded-xl border border-white/10 bg-[#141416] p-5 sm:grid-cols-[auto_1fr] sm:items-center">
+                    {wechatSession.qrDataUrl ? (
+                      <img
+                        src={wechatSession.qrDataUrl}
+                        alt="微信扫码打开小程序授权页"
+                        className="h-36 w-36 rounded-lg bg-white p-2"
+                      />
+                    ) : (
+                      <div className="flex h-36 w-36 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-[#111113] text-[#F8F7F4]/40">
+                        <QrCode className="h-7 w-7" />
+                        <span className="px-2 text-center text-[10px] leading-tight">
+                          在小程序「我的」里
+                          <br />
+                          手动输入确认码
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider text-[#F8F7F4]/50">
+                        网页端授权确认码
+                      </div>
+                      <div className="mt-1 font-mono text-3xl font-semibold tracking-[0.3em] text-[#E0A458] tabular-nums">
+                        {wechatSession.code.replace(/^(\d{3})(\d{3})$/, '$1 $2')}
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#F8F7F4]/55">
+                        <span className="inline-flex items-center gap-1">
+                          <RefreshCw className="h-3 w-3" />
+                          {wechatPhase === 'waiting'
+                            ? `剩余 ${Math.floor(wechatLeft / 60)}:${String(wechatLeft % 60).padStart(2, '0')}`
+                            : '已失效'}
+                        </span>
+                        <span>· 5 分钟有效 · 一次性使用</span>
+                      </div>
+                      {wechatPhase === 'confirmed' && (
+                        <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          {currentUser ? '绑定完成' : '登录成功'}
+                        </div>
+                      )}
+                      {(wechatPhase === 'expired' || wechatPhase === 'error') && (
+                        <button
+                          onClick={() => void startWechatFlow(currentUser ? 'bind' : 'login')}
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/50 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/10"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          重新获取确认码
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <ol className="space-y-2 rounded-xl border border-white/10 bg-[#141416] p-4 text-xs text-[#F8F7F4]/70">
+                    <li className="flex gap-2">
+                      <span className="font-mono text-[#E0A458]">1</span>
+                      微信打开「9701Easytest」小程序
+                      {wechatSession.qrDataUrl ? '（或直接扫上方小程序码）' : ''}
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-mono text-[#E0A458]">2</span>
+                      点「我的 → 授权登录网页端（电脑版同步）」
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-mono text-[#E0A458]">3</span>
+                      输入上方 6 位确认码并点「确认授权」
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="font-mono text-[#E0A458]">4</span>
+                      本页会自动完成{currentUser ? '绑定' : '登录'}，无需刷新
+                    </li>
+                  </ol>
+
+                  {wechatPhase === 'waiting' && (
+                    <div className="flex items-center gap-2 text-[11px] text-[#F8F7F4]/45">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      正在等待小程序确认…
+                    </div>
+                  )}
+                </>
+              )}
+
+              {wechatConflict && (
+                <div className="space-y-3 rounded-xl border border-[#E0A458]/40 bg-[#E0A458]/10 p-4">
+                  <div className="text-xs leading-relaxed text-[#E0A458]">
+                    该微信此前自动创建过网页账号「{wechatConflict.displayName}」，累计{' '}
+                    {wechatConflict.attempts} 次作答、{wechatConflict.questions} 道题、
+                    {wechatConflict.mocks} 场模考。合并会保留两边较新的逐题记录，不会丢进度。
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => {
+                        setWechatMerge(true);
+                        setWechatPhase('waiting');
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-3.5 py-1.5 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E]"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      合并两边进度并绑定
+                    </button>
+                    <button
+                      onClick={() => void startWechatFlow('bind')}
+                      className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#F8F7F4]/75 hover:bg-white/5"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {currentUser && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#141416] px-4 py-3">
+                  <div className="text-xs text-[#F8F7F4]/60">
+                    当前账号{' '}
+                    <span className="font-mono text-[#F8F7F4]">{currentUser.username}</span>{' '}
+                    {currentUser.wechatBound ? '已绑定微信' : '尚未绑定微信'}
+                  </div>
+                  {!currentUser.wechatBound && (
+                    <button
+                      onClick={() => void startWechatFlow('bind')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      刷新确认码
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-5">
@@ -580,13 +951,28 @@ export function AccountResetModal({
                       </div>
                     </div>
 
-                    <button
-                      onClick={onLogout}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458] whitespace-nowrap shrink-0"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      退出登录
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {!currentUser.wechatBound && (
+                        <button
+                          onClick={() => {
+                            setTab('wechat');
+                            setErrorMsg(null);
+                            setSuccessMsg(null);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/50 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20 whitespace-nowrap"
+                        >
+                          <Link2 className="h-3.5 w-3.5" />
+                          绑定微信 / 同步进度
+                        </button>
+                      )}
+                      <button
+                        onClick={onLogout}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458] whitespace-nowrap shrink-0"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        退出登录
+                      </button>
+                    </div>
                   </div>
 
                   <form

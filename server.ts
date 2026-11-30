@@ -16,6 +16,7 @@ import type {
 import { CHAPTERS, STUDY_MODULES, resolveModuleForChapters } from './src/data/syllabus.ts';
 import { enforceForwardDependencyIsolation } from './src/utils/chapterClassifier.ts';
 import { registerAuthRoutes, getAuthenticatedUser } from './server/auth.ts';
+import { hydrateUserStore } from './server/userStore.ts';
 import { registerQuestionRoutes } from './server/questionsApi.ts';
 import { registerClassroomRoutes, getSavedUserAiConfig } from './server/classroomApi.ts';
 import { ensureClippedImageOnDisk } from './server/paperCropper.ts';
@@ -1094,6 +1095,13 @@ app.get('/clipped-papers/:kind/:filename', async (req, res, next) => {
 
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
+
+  // 先从 CloudBase 载入网页账号（未配置桥接时自动回退本地 .data/auth-store.json）
+  try {
+    await hydrateUserStore();
+  } catch (err) {
+    console.warn('账号存储初始化失败，继续以本地文件运行：', err);
+  }
 
   if (!isProd) {
     const vite = await createViteServer({

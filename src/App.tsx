@@ -11,6 +11,7 @@ import {
   Play,
   RotateCcw,
   Share2,
+  Sparkles,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -56,6 +57,13 @@ import { AccountResetModal, type SyncProgressData } from './components/AccountRe
 import { AssignmentModal } from './components/AssignmentModal.tsx';
 import { HomeworkCenterView } from './components/HomeworkCenterView.tsx';
 import { TeacherWorkspaceView } from './components/TeacherWorkspaceView.tsx';
+import { AiModelConfigModal } from './components/AiModelConfigModal.tsx';
+import {
+  hasTextModel,
+  hasVisionModel,
+  loadWebAiConfig,
+  type WebAiConfig,
+} from './utils/webAiConfig.ts';
 
 const STORAGE_KEYS = {
   customQuestions: 'chem9701_custom_questions_v1',
@@ -120,8 +128,11 @@ export default function App() {
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [accountModalTab, setAccountModalTab] = useState<'account' | 'reset'>('reset');
   const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
+  const [aiConfigModalOpen, setAiConfigModalOpen] = useState(false);
+  const [webAiCfg, setWebAiCfg] = useState<WebAiConfig>(() => loadWebAiConfig());
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuizSession | null>(null);
   const skipNextSyncRef = useRef(false);
+  const aiConfigured = hasTextModel(webAiCfg) || hasVisionModel(webAiCfg);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.customQuestions, JSON.stringify(customQuestions));
@@ -588,6 +599,22 @@ export default function App() {
               </span>
             </button>
             <button
+              onClick={() => setAiConfigModalOpen(true)}
+              className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-left text-xs font-medium text-[#F8F7F4]/90 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458]"
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#E0A458]" />
+                <span className="truncate">模型配置 / 同步小程序</span>
+              </span>
+              <span
+                className={`font-mono text-[11px] shrink-0 ${
+                  aiConfigured ? 'text-emerald-300' : 'text-[#F8F7F4]/45'
+                }`}
+              >
+                {aiConfigured ? '已配置' : '未配置'}
+              </span>
+            </button>
+            <button
               onClick={() => {
                 setAccountModalTab('reset');
                 setAccountModalOpen(true);
@@ -704,6 +731,21 @@ export default function App() {
                   </button>
                 );
               })}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAiConfigModalOpen(true);
+                }}
+                className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2.5 text-sm font-medium text-[#F8F7F4]/85"
+              >
+                <span className="inline-flex items-center gap-3">
+                  <Sparkles className="h-4 w-4 text-[#E0A458]" />
+                  <span>模型配置 / 同步小程序</span>
+                </span>
+                <span className="font-mono text-xs text-[#F8F7F4]/50">
+                  {aiConfigured ? '已配置' : '未配置'}
+                </span>
+              </button>
             </nav>
           </div>
         )}
@@ -879,6 +921,12 @@ export default function App() {
         statsMap={statsMap}
         onLaunchAssignment={handleLaunchAssignment}
         onStartHomeworkSession={(session) => setActiveQuiz(session)}
+      />
+      <AiModelConfigModal
+        isOpen={aiConfigModalOpen}
+        onClose={() => setAiConfigModalOpen(false)}
+        authToken={authToken}
+        onConfigSaved={(next) => setWebAiCfg(next)}
       />
     </div>
   );
