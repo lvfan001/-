@@ -5,6 +5,7 @@ import type { DifficultyLevel, Question, QuestionStat } from '../types/chemistry
 import type { MockPresetId } from './mockPaperBuilder.ts';
 import { sortChapterQuestionsByDifficulty } from './mockPaperBuilder.ts';
 import { getChapterById } from '../data/syllabus.ts';
+import { isMeaninglessText, normalizeChemText, stripMarkTags } from './markscheme.ts';
 
 export interface ChapterPracticeFilter {
   status: 'all' | 'unattempted' | 'mistakes';
@@ -258,11 +259,17 @@ export function buildPrintableWorksheetHtml(
               q.type === 'mcq'
                 ? `<div class="ms-key">Official Key: <strong>${escapeHtml(q.correctOption ?? '')}</strong></div>`
                 : '';
+            // 只剩 OR / AND 这类连接词的行来自图表单元格，不是得分点内容，直接跳过
+            const msLines = (q.markSchemePoints ?? [])
+              .map((p) => normalizeChemText(stripMarkTags(p)))
+              .filter((p) => p && !isMeaninglessText(p));
             const pointsHtml =
               !msImgs && q.markSchemePoints?.length
-                ? `<ul class="ms-list">${q.markSchemePoints
-                    .map((p) => `<li>${escapeHtml(p)}</li>`)
-                    .join('')}</ul>`
+                ? `<ul class="ms-list">${
+                    msLines.length
+                      ? msLines.map((p) => `<li>${escapeHtml(p)}</li>`).join('')
+                      : '<li>仅图示，请对照上方 MS 截图自评</li>'
+                  }</ul>`
                 : '';
             return `
               <div class="q-card ms-card">

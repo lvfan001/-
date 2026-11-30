@@ -35,7 +35,6 @@ import {
   getModuleById,
 } from '../data/syllabus.ts';
 import { CHEM_QUICK_SYMBOLS } from '../data/dataBooklet.ts';
-import { analyzeSelfCheck } from '../utils/selfcheck.ts';
 import {
   computeWeightedScore,
   parseMarkSchemeItems,
@@ -2045,68 +2044,8 @@ export function QuizWorkspace({
                     currentQ.markSchemePoints ?? [],
                     currentQ.marks
                   );
-                  const sc = analyzeSelfCheck(
-                    currentAns.writtenText ?? '',
-                    pointItems.length ? pointItems : (currentQ.markSchemePoints ?? []),
-                    currentQ.marks
-                  );
-                  const likelyIndices = sc.items
-                    .filter((it) => it.status === 'likely')
-                    .map((it) => it.index);
                   return (
                     <>
-                      <div className="rounded-lg border border-[#E0A458]/30 bg-[#18181A] p-3.5 space-y-2.5 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-[#E0A458]">
-                            纯本地规则关键词自查（帮助快速核对得分点）
-                          </span>
-                          <span className="font-mono text-[#F8F7F4]/75">
-                            建议预估：{sc.suggestedScore} / {currentQ.marks} 分
-                          </span>
-                        </div>
-                        {sc.items.length > 0 && sc.hasText && (
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[#F8F7F4]/75">
-                              已命中 {sc.likelyCount} 条 · 部分匹配 {sc.partialCount} 条（共{' '}
-                              {sc.items.length} 条要点）
-                            </span>
-                            {!currentAns.submittedInPractice && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const nextPointScores: Record<number, number> = {};
-                                  pointItems.forEach((it, idx) => {
-                                    nextPointScores[idx] = likelyIndices.includes(idx)
-                                      ? it.marks
-                                      : 0;
-                                  });
-                                  updateAnswer(currentQ.id, {
-                                    pointScores: nextPointScores,
-                                    checkedPointIndices: likelyIndices,
-                                    selfScore: sc.suggestedScore,
-                                  });
-                                }}
-                                className="rounded-md border border-[#E0A458]/40 bg-[#E0A458]/10 px-2.5 py-1 text-[11px] font-medium text-[#E0A458] hover:bg-[#E0A458]/20"
-                              >
-                                按自查预勾选得分点
-                              </button>
-                            )}
-                          </div>
-                        )}
-                        {sc.checklist.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 border-t border-white/10 pt-2">
-                            {sc.checklist.map((tip, cIdx) => (
-                              <span
-                                key={cIdx}
-                                className="rounded-md border border-[#E0A458]/30 bg-[#E0A458]/10 px-2 py-0.5 text-[11px] text-[#E0A458]"
-                              >
-                                {tip}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
                       {pointItems.length > 0 && (
                         <div className="rounded-lg border border-white/10 bg-[#18181A] p-3.5">
                           <div className="text-xs font-semibold text-[#F8F7F4]/90">

@@ -24,7 +24,6 @@ import {
   computeWeightedScore,
   allocateScoreToPoints,
 } from '../src/utils/markscheme.ts';
-import { analyzeSelfCheck } from '../src/utils/selfcheck.ts';
 import {
   MOCK_PRESETS,
   buildPresetMockPaper,
@@ -121,7 +120,7 @@ async function main() {
     assert.equal(decoded.config.vision.model, 'qwen-vl-max');
   });
 
-  await runCheck('markscheme.ts multi-mark point parsing, partial credit & weighted selfcheck', () => {
+  await runCheck('markscheme.ts multi-mark point parsing, partial credit & weighted self-scoring', () => {
     const items = parseMarkSchemeItems(
       ['1(a) electron pair [1]', '1(b) enthalpy calculation = 2 marks', '0 correct = 0 marks'],
       3
@@ -133,28 +132,6 @@ async function main() {
     assert.equal(computeWeightedScore(items, { 0: 1, 1: 2 }, 3), 3);
     assert.equal(computeWeightedScore(items, { 0: 0, 1: 1 }, 3), 1);
     assert.deepEqual(allocateScoreToPoints(items, 2), [1, 1]);
-
-    const sc = analyzeSelfCheck('enthalpy calculation value', items, 3);
-    assert.equal(sc.suggestedScore, 2);
-  });
-
-  await runCheck('selfcheck.ts bilingual match, checklist & suggestedScore cap', () => {
-    const res = analyzeSelfCheck(
-      '反应为放热过程，ΔH = -890 kJ mol-1 (aq)',
-      ['exothermic / releases heat (1)', 'units kJ mol-1 and state symbol (aq)'],
-      2
-    );
-    assert.equal(res.hasText, true);
-    assert.ok(res.likelyCount >= 1);
-    assert.ok(res.suggestedScore <= 2 && res.suggestedScore >= 1);
-    assert.ok(res.checklist.length >= 1);
-
-    const capped = analyzeSelfCheck(
-      'lone pair nucleophilic substitution curly arrow bromide ion',
-      ['lone pair (1)', 'nucleophilic substitution (1)', 'curly arrow (1)', 'bromide ion (1)'],
-      2
-    );
-    assert.ok(capped.suggestedScore <= 2);
   });
 
   await runCheck('aiGrader.ts SSRF validateAiEndpoint, supportsVisionModel & extractJsonObject', () => {

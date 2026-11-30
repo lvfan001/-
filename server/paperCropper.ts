@@ -77,7 +77,7 @@ export async function downloadExamPdf(pdfFileName: string): Promise<string | nul
   }
 }
 
-interface TextItem {
+export interface TextItem {
   str: string;
   x: number;
   y: number;
@@ -85,14 +85,14 @@ interface TextItem {
   h: number;
 }
 
-interface PageText {
+export interface PageText {
   pageNum: number;
   width: number;
   height: number;
   items: TextItem[];
 }
 
-interface TextRow {
+export interface TextRow {
   y: number;
   items: TextItem[];
   text: string;
@@ -101,7 +101,7 @@ interface TextRow {
 // 同一个 PDF 的文本层只解析一次：批量生成截图时这一步占了大部分时间
 const pagesTextCache = new Map<string, Promise<PageText[]>>();
 
-async function getPagesText(pdfPath: string): Promise<PageText[]> {
+export async function getPagesText(pdfPath: string): Promise<PageText[]> {
   const cached = pagesTextCache.get(pdfPath);
   if (cached) return cached;
 
@@ -133,7 +133,7 @@ async function getPagesText(pdfPath: string): Promise<PageText[]> {
   }
 }
 
-function groupRows(items: TextItem[]): TextRow[] {
+export function groupRows(items: TextItem[]): TextRow[] {
   const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
   const rows: TextRow[] = [];
   for (const it of sorted) {
@@ -389,13 +389,13 @@ async function stackPngsToWebp(pngPaths: string[], webpPath: string, opts: { isM
   fs.renameSync(tmpWebp, webpPath);
 }
 
-function isNoiseRowText(text: string): boolean {
+export function isNoiseRowText(text: string): boolean {
   return /BLANK PAGE|Additional Page|Permission to reproduce|©\s*U\s*C\s*L\s*E\s*S|©\s*Cambridge|Turn over|9701\/|Question \d+ starts on page|DO NOT WRITE IN THIS MARGIN|Periodic Table of Elements|Important values, constants|^DFD$|^\*\s*\d{6,}\s*\*$/i.test(
     text
   );
 }
 
-function filterCleanQpRows(pg: PageText): { skipPage: boolean; rows: TextRow[]; topBound: number; botBound: number } {
+export function filterCleanQpRows(pg: PageText): { skipPage: boolean; rows: TextRow[]; topBound: number; botBound: number } {
   const fullText = pg.items.map((i) => i.str).join(' ');
   if (/BLANK PAGE|Periodic Table of Elements|Important values, constants/i.test(fullText)) {
     return { skipPage: true, rows: [], topBound: 50, botBound: pg.height - 52 };
@@ -427,7 +427,7 @@ function filterCleanQpRows(pg: PageText): { skipPage: boolean; rows: TextRow[]; 
   return { skipPage: false, rows, topBound, botBound };
 }
 
-function parseStructuredMarkScheme(msPages: PageText[]) {
+export function parseStructuredMarkScheme(msPages: PageText[]) {
   const headerByPage = new Map<number, { pg: PageText; yTop: number; yBot: number }>();
   const blocks = new Map<string, Array<{ pg: PageText; row: TextRow }>>();
   let currentKey: string | null = null;
@@ -454,10 +454,18 @@ function parseStructuredMarkScheme(msPages: PageText[]) {
         continue;
       }
       const first = r.items[0];
-      if (first && first.x < 120) {
-        const s = first.str.trim();
-        const mSub = s.match(/^(\d{1,2})\s*\(([a-f])\)(?:\s*\(([ivx]+)\))?$/);
-        const mBareSub = s.match(/^\(([a-f])\)(?:\s*\(([ivx]+)\))?$/);
+      if (first && first.x < 130) {
+        // Question 列常被拆成 "1" / "(a)" / "(i)" 多个 item，先拼起来再匹配；
+        // 老卷还有 `3 (b)(i)`、`3( (b)(ii)` 这类抽取噪声
+        const s = r.items
+          .slice(0, 3)
+          .map((i) => i.str.trim())
+          .join('')
+          .replace(/\s+/g, '');
+        const mSub =
+          s.match(/^(\d{1,2})\(([a-f])\)(?:\(?[ivx]+\)?)?$/) ||
+          s.match(/^(\d{1,2})\(*\(?([a-f])\)/);
+        const mBareSub = s.match(/^\(([a-f])\)(?:\(?[ivx]+\)?)?$/);
         const mWhole = s.match(/^(\d{1,2})$/);
         if (mSub) {
           lastQNum = Number(mSub[1]);
@@ -753,4 +761,14 @@ export async function ensureClippedImageOnDisk(kind: 'qp' | 'ms', filename: stri
   } finally {
     inFlightFileJobs.delete(jobKey);
   }
+}
+
+/**
+ * 题库扩容用：按 PDF 文件名读取整卷页面文本。
+ * 与截图流程共用同一份 PDF 缓存与 pdfjs 解析结果，避免重复解析。
+ */
+export async function readPaperPages(pdfFileName: string): Promise<PageText[] | null> {
+  const pdfPath = await downloadExamPdf(pdfFileName);
+  if (!pdfPath) return null;
+  return getPagesText(pdfPath);
 }
