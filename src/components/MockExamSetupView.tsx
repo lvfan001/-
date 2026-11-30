@@ -12,9 +12,11 @@ import type {
   MockPaperMode,
   ModuleErrorSummary,
   Question,
+  QuestionStat,
   RealPaperFileRef,
 } from '../types/chemistry.ts';
 import { getChapterById } from '../data/syllabus.ts';
+import { buildBooklets, isBookletDone, type Booklet } from '../utils/booklets.ts';
 import {
   MOCK_PRESETS,
   buildPresetMockPaper,
@@ -29,6 +31,7 @@ import {
 interface MockExamSetupViewProps {
   questions: Question[];
   moduleSummaries: ModuleErrorSummary[];
+  statsMap: Record<string, QuestionStat>;
   mockHistory: MockExamResult[];
   focusCrossChapter?: boolean;
   onStartMock: (config: {
@@ -39,12 +42,13 @@ interface MockExamSetupViewProps {
     durationSeconds: number;
     realPaperFiles?: RealPaperFileRef[];
   }) => void;
-  onStartModuleQuiz: (moduleId: string, timedMock?: boolean) => void;
+  onStartModuleQuiz: (moduleId: string, timedMock?: boolean, bookletId?: string) => void;
 }
 
 export function MockExamSetupView({
   questions,
   moduleSummaries,
+  statsMap,
   mockHistory,
   focusCrossChapter = false,
   onStartMock,
@@ -54,6 +58,7 @@ export function MockExamSetupView({
   const [selectedPresetId, setSelectedPresetId] = useState<MockPresetId>('as-mini');
   const [yearRange, setYearRange] = useState<'all' | '2021-2026' | '2018-2020'>('all');
   const [crossChapterOnly, setCrossChapterOnly] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
 
   const [lastAsRealKey, setLastAsRealKey] = useState<string | undefined>(undefined);
   const [lastA2RealKey, setLastA2RealKey] = useState<string | undefined>(undefined);
@@ -79,6 +84,22 @@ export function MockExamSetupView({
     () => questions.filter((q) => q.chapters.length >= 2).length,
     [questions]
   );
+
+  // 每个综合模块的题册（约 10 分/册），与小程序端切分规则一致
+  const moduleBooklets = useMemo(() => {
+    const map: Record<string, Booklet[]> = {};
+    for (const mod of moduleSummaries) {
+      const modQuestions = questions.filter(
+        (q) => q.chapters.length >= 2 && q.moduleId === mod.module.id
+      );
+      map[mod.module.id] = buildBooklets(mod.module.id, modQuestions);
+    }
+    return map;
+  }, [questions, moduleSummaries]);
+
+  const toggleModule = (moduleId: string) => {
+    setExpandedModules((prev) => ({ ...prev, [moduleId]: !prev[moduleId] }));
+  };
 
   const availableAsRealPapers = useMemo(
     () => getAvailableRealPaperBundles(questions, 'AS'),
@@ -561,6 +582,9 @@ export function MockExamSetupView({
             const modQuestions = questions.filter(
               (q) => q.chapters.length >= 2 && q.moduleId === mod.id
             );
+            const booklets = moduleBooklets[mod.id] || [];
+            const doneCount = booklets.filter((b) => isBookletDone(b, statsMap)).length;
+            const expanded = !!expandedModules[mod.id];
             const pct = Math.round(item.errorRate * 100);
             const isAsOrganic = mod.id === 'mod-as-organic';
 
@@ -618,16 +642,16 @@ export function MockExamSetupView({
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
                   <span className="font-mono text-xs text-[#F8F7F4]/50 tabular-nums">
-                    共 {modQuestions.length} 道跨章综合真题
+                    {modQuestions.length} 题 · {booklets.length} 册 · 已完成 {doneCount} 册
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onStartModuleQuiz(mod.id, false)}
-                      disabled={modQuestions.length === 0}
+                      onClick={() => toggleModule(mod.id)}
+                      disabled={booklets.length === 0}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#141416] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] disabled:opacity-35 whitespace-nowrap shrink-0"
                     >
-                      逐题刷题
+                      选择题册 ({booklets.length})
                     </button>
                     <button
                       type="button"
@@ -640,6 +664,34 @@ export function MockExamSetupView({
                     </button>
                   </div>
                 </div>
+
+                {expanded && (
+                  <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto rounded-lg border border-white/[0.06] bg-[#111113] p-2">
+                    {booklets.map((b) => {
+                      const done = isBookletDone(b, statsMap);
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => onStartModuleQuiz(mod.id, false, b.id)}
+                          className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-white/[0.06]"
+                        >
+                          <span className="text-xs text-[#F8F7F4]/80">
+                            {b.title} · {b.count} 题 · {b.totalMarks} 分
+                            {b.mcqCount > 0 ? ` · 含 ${b.mcqCount} 选择` : ''}
+                          </span>
+                          <span
+                            className={`shrink-0 text-xs font-semibold ${
+                              done ? 'text-[#58C88C]' : 'text-[#E0A458]'
+                            }`}
+                          >
+                            {done ? '✓ 已完成' : '开始'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}

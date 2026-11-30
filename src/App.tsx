@@ -46,6 +46,7 @@ import {
   type ChapterPracticeFilter,
   type ChapterResumeMap,
 } from './utils/studyTools.ts';
+import { buildBooklets } from './utils/booklets.ts';
 import { OverviewView } from './components/OverviewView.tsx';
 import { PaperDownloaderView } from './components/PaperDownloaderView.tsx';
 import { ChapterModuleView } from './components/ChapterModuleView.tsx';
@@ -393,7 +394,7 @@ export default function App() {
     }
   }
 
-  function handleStartModuleQuiz(moduleId: string, timedMock = false) {
+  function handleStartModuleQuiz(moduleId: string, timedMock = false, bookletId?: string) {
     const mod = getModuleById(moduleId);
     const list = allQuestions.filter(
       (q) => q.chapters.length >= 2 && q.moduleId === moduleId
@@ -419,6 +420,24 @@ export default function App() {
         paperModeLabel: 'Cross-Chapter Synthesis',
         questions: chosen,
         durationSeconds,
+      });
+      return;
+    }
+
+    // 题册模式：按题册 id 取该册题目
+    if (bookletId) {
+      const booklet = buildBooklets(moduleId, list).find((b) => b.id === bookletId);
+      if (!booklet) return;
+      const byId = new Map(list.map((q) => [q.id, q]));
+      const chosen = booklet.questionIds
+        .map((id) => byId.get(id))
+        .filter((q): q is Question => Boolean(q));
+      startQuizSession({
+        id: `quiz-booklet-${bookletId}-${Date.now()}`,
+        title: `${mod?.code ?? ''} · ${mod?.titleZh ?? ''}`,
+        subtitle: `${booklet.title} · ${booklet.count} 题 · ${booklet.totalMarks} 分 · 跨章综合专项练习`,
+        mode: 'practice',
+        questions: chosen,
       });
       return;
     }
@@ -820,6 +839,7 @@ export default function App() {
             <MockExamSetupView
               questions={allQuestions}
               moduleSummaries={moduleSummaries}
+              statsMap={statsMap}
               mockHistory={mockHistory}
               focusCrossChapter={focusMockModules}
               onStartMock={(config) =>
