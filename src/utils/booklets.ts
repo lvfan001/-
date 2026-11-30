@@ -145,7 +145,7 @@ function shuffleArray<T>(arr: T[]): T[] {
 const PAPER_DIFF_RANK: Record<string, number> = { Core: 0, Standard: 1, Challenging: 2 };
 
 /**
- * 组卷：优先交叉题、不足用范围题补足，随机抽 N 题；
+ * 组卷：主体按比例混合（从范围题随机抽），交叉题优先作为压轴固定放最末；
  * 选择题排前（难度递进、同难度随机），简答排后（难度+分值递进），贴近真实考试。
  */
 export function assembleSelfSelectPaper(
@@ -153,23 +153,38 @@ export function assembleSelfSelectPaper(
   union: Question[],
   count: number
 ): Question[] {
-  const crossSet = new Set(cross.map((q) => q.id));
-  const rest = union.filter((q) => !crossSet.has(q.id));
-  const pool = shuffleArray(cross).concat(shuffleArray(rest)).slice(0, count);
+  // 压轴交叉题：约每 20 题 1 道，优先取简答大题
+  const anchorCount = Math.min(Math.max(Math.round(count / 20), 1), cross.length);
+  const anchorCandidates = cross.filter((q) => q.type === 'structured');
+  const anchors = shuffleArray(anchorCandidates.length ? anchorCandidates : cross).slice(
+    0,
+    anchorCount
+  );
+  const anchorIds = new Set(anchors.map((q) => q.id));
+  // 主体：从范围题随机抽，扣除已选压轴，实现比例混合
+  const body = shuffleArray(union.filter((q) => !anchorIds.has(q.id))).slice(
+    0,
+    count - anchors.length
+  );
 
-  const mcq = pool
+  const mcq = body
     .filter((q) => q.type === 'mcq')
     .sort(
       (a, b) =>
         (PAPER_DIFF_RANK[a.difficulty] ?? 1) - (PAPER_DIFF_RANK[b.difficulty] ?? 1) ||
         Math.random() - 0.5
     );
-  const st = pool
+  const st = body
     .filter((q) => q.type === 'structured')
     .sort(
       (a, b) =>
         (PAPER_DIFF_RANK[a.difficulty] ?? 1) - (PAPER_DIFF_RANK[b.difficulty] ?? 1) ||
         (Number(a.marks) || 1) - (Number(b.marks) || 1)
     );
-  return mcq.concat(st);
+  const anchorSorted = anchors.slice().sort(
+    (a, b) =>
+      (PAPER_DIFF_RANK[a.difficulty] ?? 1) - (PAPER_DIFF_RANK[b.difficulty] ?? 1) ||
+      (Number(a.marks) || 1) - (Number(b.marks) || 1)
+  );
+  return mcq.concat(st).concat(anchorSorted);
 }

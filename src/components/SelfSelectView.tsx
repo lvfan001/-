@@ -60,7 +60,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
 
   const start = () => {
     if (!reshuffledPaper.length) return;
-    const subtitle = `${reshuffledPaper.length} 题 · 选择 ${mcqCount} 排前 · 简答 ${structuredCount} 排后 · 考试范围组卷`;
+    const subtitle = `${reshuffledPaper.length} 题 · 选择 ${mcqCount} 排前 · 简答 ${structuredCount} 排后 · 自动组卷`;
     onStartBooklet(reshuffledPaper, currentTitle, subtitle);
   };
 
@@ -72,7 +72,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#F8F7F4]">章节自选</h1>
         <p className="mt-1.5 max-w-3xl text-sm text-[#F8F7F4]/65">
-          自选章节作为考试范围（并集：涉及任一所选章节的题目），优先交叉题、不足用范围题补足，随机抽 N 题组成一张模拟试卷。
+          自选章节作为考试范围，自动抽题组成一张模拟试卷；综合题安排在卷末，选择题在前、简答题在后。
         </p>
       </div>
 
@@ -134,7 +134,7 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
           {selected.size === 0 && !presetId ? (
             '请选择预设分组或至少勾选 1 个章节'
           ) : (
-            `已选 ${presetId ? '分组' : selected.size + ' 章'} · 范围题 ${pools.union.length} 道（交叉 ${pools.cross.length}）`
+            `已选 ${presetId ? '分组' : selected.size + ' 章'} · 共 ${pools.union.length} 题`
           )}
         </div>
       </section>
