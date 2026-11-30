@@ -4,7 +4,6 @@ import type { Question } from '../types/chemistry.ts';
 import { CHAPTERS } from '../data/syllabus.ts';
 import {
   assembleSelfSelectPaper,
-  presetPools,
   SELF_SELECT_PRESETS,
   selfSelectPools,
 } from '../utils/booklets.ts';
@@ -22,11 +21,18 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
   const [count, setCount] = useState(40);
 
   const pools = useMemo(() => {
-    if (presetId) {
-      const preset = SELF_SELECT_PRESETS.find((p) => p.id === presetId);
-      return preset ? presetPools(questions, preset) : { cross: [], union: [] };
+    const sel = Array.from(selected);
+    if (!sel.length) return { cross: [], union: [] };
+    const preset = presetId ? SELF_SELECT_PRESETS.find((p) => p.id === presetId) : undefined;
+    if (preset?.mode === 'topic' && preset.chapterTopics) {
+      // 主题分组：勾选章节 → 主题（如 AS 分化 ch3→ms / ch18→ir）
+      const topics = sel
+        .map((c) => preset.chapterTopics![c])
+        .filter((t): t is string => Boolean(t));
+      const pool = questions.filter((q) => (q.topics || []).some((t) => topics.includes(t)));
+      return { cross: pool, union: pool };
     }
-    return selfSelectPools(questions, Array.from(selected));
+    return selfSelectPools(questions, sel);
   }, [questions, presetId, selected]);
 
   const [shuffleTick, setShuffleTick] = useState(0);
@@ -61,12 +67,18 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
   const selectPreset = (id: string) => {
     const preset = SELF_SELECT_PRESETS.find((p) => p.id === id);
     if (!preset) return;
+    if (presetId === id) {
+      // 再点已选分组 = 取消，回到自由勾选
+      setPresetId('');
+      setSelected(new Set());
+      return;
+    }
     setPresetId(id);
     setSelected(new Set(preset.chapterIds || []));
   };
 
   const toggleChapter = (id: number) => {
-    setPresetId('');
+    // 保持分组（不清空），在分组范围内勾选/取消章节
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
