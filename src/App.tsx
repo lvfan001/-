@@ -852,7 +852,6 @@ export default function App() {
           ) : activeView === 'selfselect' ? (
             <SelfSelectView
               questions={allQuestions}
-              statsMap={statsMap}
               onStartBooklet={handleStartSelfSelectBooklet}
             />
           ) : activeView === 'mock' ? (

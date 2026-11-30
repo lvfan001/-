@@ -86,39 +86,90 @@ export function isBookletDone(
 }
 
 // —— 章节自选：8 个预设分组（与小程序的 gen-cloud-data.ts 保持一致） ——
+// mode: union = 考试范围（并集，优先交叉题不足用范围题补足）；topic = 主题题（质谱/红外）
 export interface SelfSelectPreset {
   id: string;
   titleZh: string;
   level: 'AS' | 'A2';
   chapterIds?: number[];
   topics?: string[];
-  mode: 'cross' | 'single' | 'topic';
+  mode: 'union' | 'topic';
 }
 
 export const SELF_SELECT_PRESETS: SelfSelectPreset[] = [
-  { id: 'ss-as-physical', titleZh: 'AS 物化', level: 'AS', chapterIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], mode: 'cross' },
-  { id: 'ss-as-inorganic', titleZh: 'AS 无机', level: 'AS', chapterIds: [10, 11, 12, 13], mode: 'cross' },
-  { id: 'ss-as-organic', titleZh: 'AS 有机', level: 'AS', chapterIds: [14, 15, 16, 17, 18], mode: 'cross' },
+  { id: 'ss-as-physical', titleZh: 'AS 物化', level: 'AS', chapterIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], mode: 'union' },
+  { id: 'ss-as-inorganic', titleZh: 'AS 无机', level: 'AS', chapterIds: [10, 11, 12, 13], mode: 'union' },
+  { id: 'ss-as-organic', titleZh: 'AS 有机', level: 'AS', chapterIds: [14, 15, 16, 17, 18], mode: 'union' },
   { id: 'ss-as-analytical', titleZh: 'AS 分化', level: 'AS', topics: ['ms', 'ir'], mode: 'topic' },
-  { id: 'ss-a2-physical', titleZh: 'A2 物化', level: 'A2', chapterIds: [19, 20, 21, 22, 23], mode: 'cross' },
-  { id: 'ss-a2-inorganic', titleZh: 'A2 无机', level: 'A2', chapterIds: [24], mode: 'single' },
-  { id: 'ss-a2-organic', titleZh: 'A2 有机', level: 'A2', chapterIds: [25, 26, 27, 28, 29], mode: 'cross' },
-  { id: 'ss-a2-analytical', titleZh: 'A2 分化', level: 'A2', chapterIds: [30], mode: 'single' },
+  { id: 'ss-a2-physical', titleZh: 'A2 物化', level: 'A2', chapterIds: [19, 20, 21, 22, 23], mode: 'union' },
+  { id: 'ss-a2-inorganic', titleZh: 'A2 无机', level: 'A2', chapterIds: [24], mode: 'union' },
+  { id: 'ss-a2-organic', titleZh: 'A2 有机', level: 'A2', chapterIds: [25, 26, 27, 28, 29], mode: 'union' },
+  { id: 'ss-a2-analytical', titleZh: 'A2 分化', level: 'A2', chapterIds: [30], mode: 'union' },
 ];
 
-export function selfSelectPool(questions: Question[], m: SelfSelectPreset): Question[] {
-  if (m.mode === 'topic') {
-    const ts = m.topics || [];
-    return questions.filter((q) => (q.topics || []).some((t) => ts.includes(t)));
-  }
-  const ids = new Set(m.chapterIds || []);
-  if (m.mode === 'single') {
-    return questions.filter((q) => q.chapters.length === 1 && ids.has(q.chapters[0]));
-  }
-  return questions.filter((q) => q.chapters.length >= 2 && q.chapters.every((c) => ids.has(c)));
+/** 章节范围内的交叉题（章节标签 ⊆ 所选 且 ≥2 章）与范围题（涉及任一所选章节，并集） */
+export function selfSelectPools(
+  questions: Question[],
+  chapterIds: number[]
+): { cross: Question[]; union: Question[] } {
+  const ids = new Set(chapterIds);
+  const cross = questions.filter(
+    (q) => q.chapters.length >= 2 && q.chapters.every((c) => ids.has(c))
+  );
+  const union = questions.filter((q) => q.chapters.some((c) => ids.has(c)));
+  return { cross, union };
 }
 
-export function selfSelectCrossPool(questions: Question[], chapterIds: number[]): Question[] {
-  const ids = new Set(chapterIds);
-  return questions.filter((q) => q.chapters.length >= 2 && q.chapters.every((c) => ids.has(c)));
+/** 预设分组的交叉题/范围题集合（topic 分组两者都取主题题） */
+export function presetPools(
+  questions: Question[],
+  m: SelfSelectPreset
+): { cross: Question[]; union: Question[] } {
+  if (m.mode === 'topic') {
+    const ts = m.topics || [];
+    const pool = questions.filter((q) => (q.topics || []).some((t) => ts.includes(t)));
+    return { cross: pool, union: pool };
+  }
+  return selfSelectPools(questions, m.chapterIds || []);
+}
+
+function shuffleArray<T>(arr: T[]): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const PAPER_DIFF_RANK: Record<string, number> = { Core: 0, Standard: 1, Challenging: 2 };
+
+/**
+ * 组卷：优先交叉题、不足用范围题补足，随机抽 N 题；
+ * 选择题排前（难度递进、同难度随机），简答排后（难度+分值递进），贴近真实考试。
+ */
+export function assembleSelfSelectPaper(
+  cross: Question[],
+  union: Question[],
+  count: number
+): Question[] {
+  const crossSet = new Set(cross.map((q) => q.id));
+  const rest = union.filter((q) => !crossSet.has(q.id));
+  const pool = shuffleArray(cross).concat(shuffleArray(rest)).slice(0, count);
+
+  const mcq = pool
+    .filter((q) => q.type === 'mcq')
+    .sort(
+      (a, b) =>
+        (PAPER_DIFF_RANK[a.difficulty] ?? 1) - (PAPER_DIFF_RANK[b.difficulty] ?? 1) ||
+        Math.random() - 0.5
+    );
+  const st = pool
+    .filter((q) => q.type === 'structured')
+    .sort(
+      (a, b) =>
+        (PAPER_DIFF_RANK[a.difficulty] ?? 1) - (PAPER_DIFF_RANK[b.difficulty] ?? 1) ||
+        (Number(a.marks) || 1) - (Number(b.marks) || 1)
+    );
+  return mcq.concat(st);
 }
