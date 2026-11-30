@@ -43,6 +43,21 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
     ? (SELF_SELECT_PRESETS.find((p) => p.id === presetId)?.titleZh ?? '章节自选')
     : '章节自选';
 
+  // 选中分组时章节联动：仅展示该分组涵盖章节
+  const visibleChapters = useMemo(() => {
+    if (!presetId) return CHAPTERS;
+    const preset = SELF_SELECT_PRESETS.find((p) => p.id === presetId);
+    if (!preset?.chapterIds?.length) return CHAPTERS;
+    const ids = new Set(preset.chapterIds);
+    return CHAPTERS.filter((c) => ids.has(c.id));
+  }, [presetId]);
+
+  const chapterLabel = (c: { id: number; code: string }) => {
+    if (!presetId) return c.code;
+    const labels = SELF_SELECT_PRESETS.find((p) => p.id === presetId)?.chapterLabels || {};
+    return labels[c.id] || c.code;
+  };
+
   const selectPreset = (id: string) => {
     const preset = SELF_SELECT_PRESETS.find((p) => p.id === id);
     if (!preset) return;
@@ -103,32 +118,54 @@ export function SelfSelectView({ questions, onStartBooklet }: SelfSelectViewProp
 
       {/* 自由勾选 */}
       <section className="rounded-xl border border-white/10 bg-[#18181A] p-4">
-        <div className="text-xs font-semibold text-[#F8F7F4]/85">自由勾选章节（考试范围）</div>
-        <div className="mt-3 space-y-2">
-          {(['AS', 'A2'] as const).map((lvl) => (
-            <div key={lvl}>
-              <div className="font-mono text-[10px] uppercase text-[#F8F7F4]/45">
-                {lvl === 'AS' ? 'AS（Ch 1–18）' : 'A2（Ch 19–30）'}
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {CHAPTERS.filter((c) => c.level === lvl).map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => toggleChapter(c.id)}
-                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      selected.has(c.id)
-                        ? 'bg-[#E0A458] text-[#111113]'
-                        : 'bg-[#141416] text-[#F8F7F4]/70 hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    {c.code}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="text-xs font-semibold text-[#F8F7F4]/85">
+          {presetId ? '本分组涵盖章节（点击可切换自由勾选）' : '自由勾选章节（考试范围）'}
         </div>
+
+        {presetId ? (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {visibleChapters.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => toggleChapter(c.id)}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  selected.has(c.id)
+                    ? 'bg-[#E0A458] text-[#111113]'
+                    : 'bg-[#141416] text-[#F8F7F4]/70 hover:bg-white/[0.08]'
+                }`}
+              >
+                {chapterLabel(c)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {(['AS', 'A2'] as const).map((lvl) => (
+              <div key={lvl}>
+                <div className="font-mono text-[10px] uppercase text-[#F8F7F4]/45">
+                  {lvl === 'AS' ? 'AS（Ch 1–18）' : 'A2（Ch 19–30）'}
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {CHAPTERS.filter((c) => c.level === lvl).map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleChapter(c.id)}
+                      className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        selected.has(c.id)
+                          ? 'bg-[#E0A458] text-[#111113]'
+                          : 'bg-[#141416] text-[#F8F7F4]/70 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      {c.code}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="mt-3 text-xs font-medium text-[#E0A458]">
           {selected.size === 0 && !presetId ? (

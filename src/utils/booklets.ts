@@ -94,13 +94,15 @@ export interface SelfSelectPreset {
   chapterIds?: number[];
   topics?: string[];
   mode: 'union' | 'topic';
+  /** 联动展示时章节的显示名覆盖（如 AS 分化：Ch03=MS only / Ch18=IR only） */
+  chapterLabels?: Record<number, string>;
 }
 
 export const SELF_SELECT_PRESETS: SelfSelectPreset[] = [
   { id: 'ss-as-physical', titleZh: 'AS 物化', level: 'AS', chapterIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], mode: 'union' },
   { id: 'ss-as-inorganic', titleZh: 'AS 无机', level: 'AS', chapterIds: [10, 11, 12, 13], mode: 'union' },
   { id: 'ss-as-organic', titleZh: 'AS 有机', level: 'AS', chapterIds: [14, 15, 16, 17, 18], mode: 'union' },
-  { id: 'ss-as-analytical', titleZh: 'AS 分化', level: 'AS', topics: ['ms', 'ir'], mode: 'topic' },
+  { id: 'ss-as-analytical', titleZh: 'AS 分化', level: 'AS', topics: ['ms', 'ir'], mode: 'topic', chapterIds: [3, 18], chapterLabels: { 3: 'Ch 03（MS only）', 18: 'Ch 18（IR only）' } },
   { id: 'ss-a2-physical', titleZh: 'A2 物化', level: 'A2', chapterIds: [19, 20, 21, 22, 23], mode: 'union' },
   { id: 'ss-a2-inorganic', titleZh: 'A2 无机', level: 'A2', chapterIds: [24], mode: 'union' },
   { id: 'ss-a2-organic', titleZh: 'A2 有机', level: 'A2', chapterIds: [25, 26, 27, 28, 29], mode: 'union' },
