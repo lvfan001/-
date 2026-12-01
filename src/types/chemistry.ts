@@ -66,6 +66,7 @@ export interface Question {
   source: 'builtin' | 'web-downloaded' | 'pdf-uploaded' | 'pdf-clipped';
   sourceUrl?: string;
   chapters: number[]; // length 1 -> single chapter; length >= 2 -> module practice
+  needsReview?: boolean; // true when no chapter could be inferred: must be curated, never silently defaulted
   moduleId?: string;
   topics?: string[]; // 主题标签：'ms' 质谱 / 'ir' 红外（仅章节自选「分化」模块用）
   type: QuestionType;

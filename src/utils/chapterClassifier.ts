@@ -184,6 +184,229 @@ export const CURATED_CHAPTER_OVERRIDES: Record<string, number[]> = {
   'pc-s18_42-q7d': [21, 27], // Valine amino acid acting as buffer solution (Ch 21 + 27)
   'pc-s20_42-q4f': [25, 27], // Methyl orange azo dye indicator + Sn/HCl synthesis (Ch 25 + 27)
   'pc-w18_42-q3a': [24], // [Co(H2O)6]2+ ligand substitution & precipitation scheme (Ch 24)
+  // ===== Ch 01 专项清洗（2026-12 审计：312 题逐题复核，151 条人工判定）=====
+  // 空检测/误分题按内容归章；跨章仅保留真正需要两章知识的题。
+  'pc-m18_12-q19': [17],
+  'pc-m18_12-q25': [3],
+  'pc-m18_12-q31': [3],
+  'pc-m18_12-q32': [5],
+  'pc-m18_22-q2b': [15],
+  'pc-m18_22-q4b': [15],
+  'pc-m19_12-q18': [12],
+  'pc-m19_12-q31': [3],
+  'pc-m19_12-q33': [7],
+  'pc-m19_12-q35': [5],
+  'pc-m20_12-q10': [7],
+  'pc-m20_12-q24': [15],
+  'pc-m20_12-q6': [12],
+  'pc-m20_12-q7': [3],
+  'pc-m20_12-q8': [2],
+  'pc-m20_12-q9': [5],
+  'pc-m20_22-q3b': [17],
+  'pc-s18_11-q1': [2],
+  'pc-s18_11-q24': [17],
+  'pc-s18_11-q28': [17],
+  'pc-s18_11-q31': [3],
+  'pc-s18_11-q37': [15],
+  'pc-s18_13-q17': [8],
+  'pc-s18_13-q28': [16],
+  'pc-s18_13-q31': [3],
+  'pc-s18_13-q5': [3],
+  'pc-s18_21-q2a': [5],
+  'pc-s19_11-q1': [5],
+  'pc-s19_11-q12': [3],
+  'pc-s19_11-q13': [10],
+  'pc-s19_11-q22': [15],
+  'pc-s19_11-q27': [17],
+  'pc-s19_11-q32': [2, 4],
+  'pc-s19_13-q24': [16],
+  'pc-s19_13-q9': [8],
+  'pc-s19_23-q3a': [11],
+  'pc-s20_11-q19': [4],
+  'pc-s20_11-q26': [17],
+  'pc-s20_11-q27': [15],
+  'pc-s20_11-q40': [15],
+  'pc-s20_11-q7': [8],
+  'pc-s20_11-q9': [5],
+  'pc-s20_13-q2': [4],
+  'pc-s20_13-q28': [15],
+  'pc-s20_13-q6': [8],
+  'pc-s20_21-q6b': [15],
+  'pc-s20_21-q6c': [15],
+  'pc-s20_21-q6d': [15, 18],
+  'pc-s20_23-q1a': [11],
+  'pc-s20_23-q4d': [15],
+  'pc-s21_21-q5a': [15],
+  'pc-s21_21-q6a': [15],
+  'pc-s21_21-q6b': [15],
+  'pc-s23_21-q3e': [16],
+  'pc-s24_11-q1': [3],
+  'pc-s24_11-q11': [7],
+  'pc-s24_11-q38': [17],
+  'pc-s24_13-q26': [15],
+  'pc-s24_13-q31': [16, 17],
+  'pc-s24_13-q6': [4],
+  'pc-s24_22-q1a': [1],
+  'pc-s24_23-q5a': [17],
+  'pc-s25_13-q2': [9],
+  'pc-s25_13-q22': [10],
+  'pc-s25_13-q23': [2],
+  'pc-s25_13-q27': [17],
+  'pc-s25_13-q8': [14],
+  'pc-s25_13-q9': [4],
+  'pc-s25_14-q37': [3],
+  'pc-s25_14-q39': [15],
+  'pc-s25_14-q4': [5],
+  'pc-s25_21-q1a': [4],
+  'pc-s26_11-q1': [2],
+  'pc-s26_11-q11': [7],
+  'pc-s26_11-q38': [15],
+  'pc-s26_11-q4': [3],
+  'pc-s26_13-q11': [7],
+  'pc-s26_13-q3': [3],
+  'pc-s26_14-q11': [7],
+  'pc-s26_14-q12': [8],
+  'pc-s26_14-q13': [8],
+  'pc-s26_14-q14': [8, 9],
+  'pc-s26_14-q16': [8, 13],
+  'pc-s26_14-q17': [10],
+  'pc-s26_14-q18': [10],
+  'pc-s26_14-q26': [15],
+  'pc-s26_14-q28': [15],
+  'pc-s26_14-q3': [3],
+  'pc-s26_14-q30': [15],
+  'pc-s26_14-q32': [16],
+  'pc-s26_14-q33': [17, 18],
+  'pc-s26_14-q34': [18],
+  'pc-s26_14-q35': [17],
+  'pc-s26_14-q36': [15],
+  'pc-s26_14-q37': [17],
+  'pc-s26_14-q38': [17],
+  'pc-s26_14-q40': [18],
+  'pc-s26_14-q5': [14],
+  'pc-s26_14-q6': [4],
+  'pc-s26_21-q3b': [12],
+  'pc-s26_22-q3b': [12],
+  'pc-s26_23-q1b': [12],
+  'pc-s26_23-q1d': [12],
+  'pc-s26_24-q4a': [17],
+  'pc-w18_11-q26': [17],
+  'pc-w18_11-q39': [17],
+  'pc-w18_21-q3c': [16],
+  'pc-w19_11-q4': [14],
+  'pc-w19_11-q40': [17],
+  'pc-w19_11-q9': [7],
+  'pc-w20_11-q11': [9],
+  'pc-w20_11-q2': [3],
+  'pc-w20_11-q22': [15],
+  'pc-w20_11-q24': [16, 17],
+  'pc-w20_11-q40': [17],
+  'pc-w20_11-q5': [4],
+  'pc-w21_11-q13': [11],
+  'pc-w21_11-q21': [15],
+  'pc-w21_11-q24': [17],
+  'pc-w21_11-q27': [18],
+  'pc-w21_11-q31': [9],
+  'pc-w22_13-q17': [4],
+  'pc-w22_13-q5': [14],
+  'pc-w22_13-q6': [4],
+  'pc-w22_13-q8': [3],
+  'pc-w22_21-q4c': [17, 18],
+  'pc-w22_21-q4d': [17, 18],
+  'pc-w23_13-q1': [1],
+  'pc-w23_13-q27': [14],
+  'pc-w23_13-q28': [15],
+  'pc-w23_13-q29': [15],
+  'pc-w23_13-q3': [3],
+  'pc-w23_13-q38': [17],
+  'pc-w23_13-q5': [4],
+  'pc-w24_11-q11': [7],
+  'pc-w24_11-q29': [15, 17],
+  'pc-w24_11-q31': [15],
+  'pc-w24_21-q1b': [1],
+  'pc-w24_21-q3f': [10],
+  'pc-w25_11-q11': [5],
+  'pc-w25_11-q3': [3],
+  'pc-w25_11-q36': [18],
+  'pc-w25_11-q4': [3],
+  'pc-w25_11-q5': [4],
+  'pc-w25_11-q8': [6],
+  'pc-w25_11-q9': [7],
+  'pc-w25_14-q21': [11],
+  'pc-w25_14-q3': [3],
+  'pc-w25_14-q39': [15],
+  'pc-w25_14-q5': [4],
+  // ===== Ch 19 专项清理（2026-12 审计：70 道 A2 空检测，逐题归章）=====
+  'pc-m18_42-q2a': [20],
+  'pc-m18_42-q3c': [24],
+  'pc-m19_42-q1a': [30],
+  'pc-m19_42-q1c': [21],
+  'pc-m19_42-q4b': [20],
+  'pc-m19_42-q5b': [29],
+  'pc-m20_42-q4c': [29],
+  'pc-m20_42-q6a': [27],
+  'pc-s18_41-q1a': [19],
+  'pc-s18_41-q1b': [19],
+  'pc-s18_41-q2a': [22],
+  'pc-s18_41-q2e': [22],
+  'pc-s18_41-q4a': [19],
+  'pc-s18_41-q4c': [19],
+  'pc-s18_41-q8c': [26],
+  'pc-s19_41-q1b': [19],
+  'pc-s19_41-q2d': [19],
+  'pc-s19_41-q3a': [20],
+  'pc-s19_41-q3b': [20],
+  'pc-s19_41-q4a': [24],
+  'pc-s19_41-q6a': [23],
+  'pc-s19_41-q6d': [23],
+  'pc-s19_41-q9b': [21],
+  'pc-s20_41-q1b': [24],
+  'pc-s20_41-q4b': [29],
+  'pc-s21_43-q2d': [20],
+  'pc-s21_43-q3c': [22],
+  'pc-s21_43-q4b': [24],
+  'pc-s21_43-q5a': [22],
+  'pc-s21_43-q7b': [27],
+  'pc-s22_43-q1b': [19],
+  'pc-s22_43-q2d': [24],
+  'pc-s23_43-q1e': [24],
+  'pc-s23_43-q5c': [19],
+  'pc-s23_43-q5d': [27],
+  'pc-s23_43-q6b': [26],
+  'pc-s24_43-q4e': [19],
+  'pc-s24_43-q5b': [22],
+  'pc-s24_43-q8b': [26],
+  'pc-s25_43-q1a': [19],
+  'pc-s25_43-q1b': [19],
+  'pc-s25_44-q6a': [30],
+  'pc-s25_44-q6b': [29],
+  'pc-s26_43-q2b': [21],
+  'pc-s26_43-q2c': [21],
+  'pc-s26_44-q2a': [21],
+  'pc-w18_41-q1a': [30],
+  'pc-w18_41-q1c': [29],
+  'pc-w18_41-q3a': [24],
+  'pc-w18_41-q5b': [28],
+  'pc-w19_41-q2a': [21],
+  'pc-w19_41-q4c': [26],
+  'pc-w19_41-q6a': [19],
+  'pc-w19_41-q8b': [27],
+  'pc-w19_41-q9b': [27],
+  'pc-w20_41-q10a': [28],
+  'pc-w21_43-q3c': [19],
+  'pc-w21_43-q3e': [19],
+  'pc-w21_43-q4c': [19],
+  'pc-w21_43-q6a': [20],
+  'pc-w21_43-q9c': [29],
+  'pc-w23_43-q2a': [21],
+  'pc-w23_43-q3b': [19],
+  'pc-w23_43-q8b': [26],
+  'pc-w23_43-q8e': [26],
+  'pc-w23_43-q8f': [26],
+  'pc-w25_43-q9b': [27],
+  'pc-w25_43-q9d': [29],
+  'pc-w25_44-q6a': [27],
+  'pc-w25_44-q7b': [25],
 };
 
 export function normalizeChemistryOcr(raw: string): string {
@@ -231,6 +454,136 @@ export function normalizeChemistryOcr(raw: string): string {
 }
 
 /**
+ * High-recall keyword layer for the cases where the phrase-level rules above miss
+ * (OCR noise, image-only stems, unusual wording). ONLY applied when no chapter matched,
+ * so it can never override an existing precise rule. Never a default chapter.
+ */
+const TOPIC_KEYWORD_RULES: Array<{ chapter: number; re: RegExp }> = [
+  // ---- AS 1-18 ----
+  {
+    chapter: 1,
+    re: /\b(protons?|neutrons?|nucleons?|mass number|atomic number|sub-?atomic|isotopes?|isotopic|isoelectronic|deflect\w*|electric field)\b/i,
+  },
+  {
+    chapter: 2,
+    re: /\b(ionisation energ\w*|ionization energ\w*|orbitals?|sub-?shells?|quantum shell|electronic configuration|electron configuration|emission spectr\w*|successive ionisation|spin-pair\w*|unpaired electrons?)\b/i,
+  },
+  {
+    chapter: 3,
+    re: /\b(moles?|Avogadro|empirical formula|molecular formula|relative (?:atomic|molecular|formula|isotopic) mass|titrat\w*|titre|concentration of (?:the )?solution|water of crystallisation|hydrated|anhydrous|percentage yield|atom economy|limiting reagent|volume of gas|number of molecules)\b/i,
+  },
+  {
+    chapter: 4,
+    re: /\b(ionic bond\w*|covalent bond\w*|metallic bond\w*|electronegativity|permanent dipole|hydrogen bond\w*|van der Waals|instantaneous dipole|VSEPR|bond angles?|trigonal|tetrahedral|pyramidal|octahedral|linear molecule|lone pairs?|dot-and-cross|dative|coordinate bond\w*)\b/i,
+  },
+  {
+    chapter: 5,
+    re: /\b(ideal gas|behaves ideally|kinetic theory|states of matter|giant covalent|giant molecular|giant lattice|simple molecular|lattice structure|graphite|diamond|silicon dioxide|SiO2|buckminsterfullerene)\b/i,
+  },
+  {
+    chapter: 6,
+    re: /(ΔH|∆H)|\b(enthalpy|Hess|bond energ\w*|calorimetr\w*|specific heat capacity|exothermic|endothermic|standard enthalpy|energy cycle|neutralisation)\b/i,
+  },
+  {
+    chapter: 7,
+    re: /\b(redox|oxidation (?:state|number)s?|oxidising agent|reducing agent|half-equation|disproportionat\w*|dichromate|manganate\(VII\)|electron transfer)\b/i,
+  },
+  {
+    chapter: 8,
+    re: /\b(equilibrium|Le Chatelier|Kc\b|Kp\b|partial pressure|mole fraction|weak acid|Brønsted|Bronsted|Haber|Contact process|position of equilibrium|acid dissociation)\b/i,
+  },
+  {
+    chapter: 9,
+    re: /\b(rate of reaction|Boltzmann|collision theory|activation energy|catalyst|homogeneous catalyst|heterogeneous catalyst|initial rate)\b/i,
+  },
+  {
+    chapter: 10,
+    re: /\b(Period 3|third period|periodic trend|across the period|Na2O|MgO|Al2O3|P4O10|SiO2|oxides? of (?:the )?elements|chlorides? of (?:the )?elements)\b/i,
+  },
+  {
+    chapter: 11,
+    re: /\b(Group 2|Group II|alkaline earth|magnesium|calcium|strontium|barium)\b.*\b(hydroxide|sulfate|sulphate|nitrate|carbonate|thermal (?:decomposition|stability)|water|steam)\b/i,
+  },
+  {
+    chapter: 12,
+    re: /\b(Group 17|Group VII|halogens?|halides?|chlorine|bromine|iodine|silver nitrate|AgNO3|bleach|displacement reaction|hydrogen halides?)\b/i,
+  },
+  {
+    chapter: 13,
+    re: /\b(nitrogen|sulfur|sulphur|NOx|NO2|SO2|acid rain|ammonia|ammonium|fertiliser|fertilizer|catalytic converter|photochemical smog)\b/i,
+  },
+  {
+    chapter: 14,
+    re: /\b(isomers?|isomerism|structural formula|skeletal formula|chiral|stereoisomer\w*|hybridis\w*|hybridiz\w*|sp2|sp3|σ|π)\b/i,
+  },
+  {
+    chapter: 15,
+    re: /\b(alkanes?|alkenes?|ethane|ethene|propane|propene|butane|butene|pentene|cracking|electrophilic addition|addition polymer\w*|bromine water|decolouris\w*|free[\s-]radical substitution)\b/i,
+  },
+  {
+    chapter: 16,
+    re: /\b(halogenoalkanes?|bromo\w*|chloro\w*|iodo\w*|SN1|SN2|nucleophilic substitution|ethanolic|KCN|nitrile|elimination reaction)\b/i,
+  },
+  {
+    chapter: 17,
+    re: /\b(alcohols?|ethanol|propanol|butanol|esters?|esterification|carboxylic acids?|ethanoic acid|propanoic acid|hydrolysis|iodoform|tri-iodomethane|alkaline I2|acidified K2Cr2O7)\b/i,
+  },
+  {
+    chapter: 18,
+    re: /\b(aldehydes?|ketones?|carbonyl|ethanal|propanal|propanone|butanone|Tollens|Fehling|2,4-DNPH|cyanohydrin|infrared|infra-red|mass spectrum|molecular ion)\b/i,
+  },
+  // ---- A2 19-30 ----
+  {
+    chapter: 19,
+    re: /\b(lattice energy|Born-Haber|electron affinity|enthalpy of (?:hydration|solution|atomisation)|polarising power|polarisation|charge density|thermal stability)\b/i,
+  },
+  {
+    chapter: 20,
+    re: /\b(electrode potential|standard hydrogen electrode|electrochemical cell|electrolysis|electroly\w*|Faraday|cell potential|Ecell)\b/i,
+  },
+  {
+    chapter: 21,
+    re: /\b(buffer|pH|Ka\b|Kb\b|pKa|solubility product|Ksp|partition coefficient|titration curve|acid dissociation constant)\b/i,
+  },
+  {
+    chapter: 22,
+    re: /\b(rate equation|order of reaction|half-life|Arrhenius|rate-determining|rate constant|initial rates?)\b/i,
+  },
+  {
+    chapter: 23,
+    re: /\b(entropy|Gibbs|free energy|ΔG|feasible|spontaneous)\b/i,
+  },
+  {
+    chapter: 24,
+    re: /\b(transition (?:element|metal)|complex ion|ligands?|coordination number|d-?orbitals?|ligand substitution|precipitate.*hydroxide|coloured ions?)\b/i,
+  },
+  {
+    chapter: 25,
+    re: /\b(benzene|phenol|arene|aryl|nitration|Friedel-Crafts|delocalised)\b/i,
+  },
+  {
+    chapter: 26,
+    re: /\b(acyl chloride|acid anhydride|amide|amide bond|ester hydrolysis|nitrile|carboxylic acid derivative)\b/i,
+  },
+  {
+    chapter: 27,
+    re: /\b(amines?|amino acids?|diazonium|azo (?:dye|compound)|peptide)\b/i,
+  },
+  {
+    chapter: 28,
+    re: /\b(condensation polymer\w*|polyamide|polyester|nylon|Terylene|biodegrad\w*|repeat unit)\b/i,
+  },
+  {
+    chapter: 29,
+    re: /\b(synthetic route|multi-step|multi-stage|two-step synthesis|three-step synthesis|enantiomer\w*|racemic|chiral drug)\b/i,
+  },
+  {
+    chapter: 30,
+    re: /\b(NMR|chemical shift|TMS|chromatography|TLC|GLC|Rf value|retention time|infrared|infra-red|wavenumber|mass spectrum|molecular ion)\b/i,
+  },
+];
+
+/**
  * Strict CAIE Chemistry 9701 (Ryan & Norris 3rd Edition) 30-Chapter Classifier.
  * Order: Ch 1-18 (AS), Ch 19-28 (A2), Ch 29 Organic Synthesis, Ch 30 Analytical Chemistry.
  * Enforces strict forward-dependency isolation ("后修不超前"):
@@ -274,7 +627,7 @@ export function classifyQuestionByTextbook(
         ch1Text
       ) &&
       !has(
-        /\b(relative atomic mass|relative isotopic mass|relative molecular mass|mass spectr\w*|peaks? (?:associated|in the mass)|tribromomethane|ionisation\w*|ionization\w*|orbital\w*|sub-?shells?|electronic\b.*\bconfiguration|1s\s*2s|2p6|Avogadro|moles?\b|titrat\w*|enthalp\w*|dm-3|oxidat\w*|ionic radi\w*|atomic radi\w*|radii|radius|boiling point|melting point|Period 3|Group 2|Group II|Group 17|electrolysis|electrolysed|Faraday|current of|number of electrons transferred|NMR|chemical shift|adjacent carbon|aluminium carbide|transition element)\b/i,
+        /\b(relative atomic mass|relative isotopic mass|relative molecular mass|mass spectr\w*|peaks? (?:associated|in the mass)|tribromomethane|ionisation\w*|ionization\w*|orbital\w*|sub-?shells?|electronic\b.*\bconfiguration|1s\s*2s|2p6|Avogadro|moles?\b|titrat\w*|enthalp\w*|dm-3|oxidat\w*|ionic radi\w*|atomic radi\w*|radii|radius|boiling points?|melting points?|Period 3|Periodic Table|consecutive elements|Group 2|Group II|Group 17|electrolysis|electrolysed|Faraday|current of|number of electrons transferred|NMR|chemical shift|adjacent carbon|aluminium carbide|transition element)\b/i,
         full
       )
     ) {
@@ -724,6 +1077,20 @@ export function classifyQuestionByTextbook(
     }
   }
 
+  // 关键词兜底层：仅在以上精确规则完全无命中时启用，命中不到就交给人工核查
+  if (hits.size === 0) {
+    const periodicityContext =
+      /\b(melting points?|boiling points?|Periodic Table|atomic radi\w*|ionic radi\w*|ionisation|ionization|Period 3)\b/i.test(
+        focus
+      );
+    for (const rule of TOPIC_KEYWORD_RULES) {
+      if (isASPaper && rule.chapter > 18) continue;
+      if (isA2 && rule.chapter < 19) continue;
+      if (rule.chapter === 1 && periodicityContext) continue;
+      if (rule.re.test(focus)) hits.add(rule.chapter);
+    }
+  }
+
   return Array.from(hits).sort((a, b) => a - b);
 }
 
@@ -772,7 +1139,11 @@ export function enforceForwardDependencyIsolation(q: Question): Question {
       partOnlyText = q.promptEn.slice(idx).trim();
     }
   }
-  const detected = classifyQuestionByTextbook(q, { isSubPart, partOnlyText });
+  let detected = classifyQuestionByTextbook(q, { isSubPart, partOnlyText });
+  // 小问文本过短（如 "Name the type of reaction"）时回退整题文本再判，避免落到存量标签
+  if (!detected.length && isSubPart) {
+    detected = classifyQuestionByTextbook(q, { isSubPart: false });
+  }
 
   const base = (
     isASPaper
@@ -787,20 +1158,30 @@ export function enforceForwardDependencyIsolation(q: Question): Question {
     const baseCoversDetected = base.length >= 2 && detected.every((c) => base.includes(c));
     chapters = baseCoversDetected ? base : detected;
   } else {
-    chapters = base.length > 0 ? base : isA2Paper ? [19] : [1];
+    // 不再静默兜底到 [1] / [19]：无命中且有可信存量标签才沿用，否则显式待核查
+    chapters = base;
   }
 
   if (isASPaper) {
-    const asOnly = chapters.filter((c) => c <= 18);
-    chapters = asOnly.length > 0 ? asOnly : [1];
+    chapters = chapters.filter((c) => c <= 18);
   } else if (isA2Paper) {
-    const a2Only = chapters.filter((c) => c >= 19);
-    chapters = a2Only.length > 0 ? a2Only : [19];
+    chapters = chapters.filter((c) => c >= 19);
+  }
+
+  if (!chapters.length) {
+    console.warn('[classifier] needs review (no chapter inferred): ' + q.id);
+    return {
+      ...q,
+      chapters: [],
+      moduleId: undefined,
+      needsReview: true,
+    };
   }
 
   return {
     ...q,
     chapters,
+    needsReview: false,
     moduleId: resolveModuleForChapters(chapters),
   };
 }
