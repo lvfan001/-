@@ -2653,6 +2653,10 @@ export function QuizWorkspace({
       <HandwritingBoardModal
         isOpen={handwritingOpen}
         title={`${currentQ.paperCode} Q${currentQ.questionNumber}${currentQ.subPart ?? ''}`}
+        questionImages={currentQ.clippedImageUrls}
+        questionImageId={currentQ.clippedImageId}
+        questionText={currentQ.promptEn}
+        questionZh={showChinese ? currentQ.promptZh : undefined}
         initialStrokes={currentAns.boardStrokes}
         onClose={() => setHandwritingOpen(false)}
         onSave={({ dataUrl, strokes }) => {
