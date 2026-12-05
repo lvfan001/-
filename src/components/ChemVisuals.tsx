@@ -131,7 +131,7 @@ export function ClippedQuestionImage({
 
   if (!src) {
     return (
-      <div className="my-4 rounded-xl border border-white/10 bg-[#18181A] p-6 text-center text-xs text-[#F8F7F4]/55">
+      <div className="my-4 rounded-[14px] border border-white/[0.06] bg-[#17171a] p-6 text-center text-xs text-[#8a8a8f]">
         Loading clipped exam paper image...
       </div>
     );
@@ -139,7 +139,7 @@ export function ClippedQuestionImage({
 
   if (imgError) {
     return (
-      <div className="my-4 flex items-center justify-between gap-3 rounded-xl border border-[#E0A458]/35 bg-[#E0A458]/10 p-4 text-xs text-[#E0A458]">
+      <div className="my-4 flex items-center justify-between gap-3 rounded-[14px] border border-[#e0a458]/35 bg-[#e0a458]/10 p-4 text-xs text-[#f0c48a]">
         <span>原卷截图加载失败（{caption ?? alt}）</span>
         {imageUrl && (
           <button
@@ -149,7 +149,7 @@ export function ClippedQuestionImage({
               const sep = imageUrl.includes('?') ? '&' : '?';
               setSrc(`${imageUrl}${sep}r=${Date.now()}`);
             }}
-            className="shrink-0 rounded-md border border-[#E0A458]/40 bg-[#18181A] px-2.5 py-1 font-medium text-[#E0A458] hover:bg-[#E0A458]/20"
+            className="shrink-0 rounded-full border border-[#e0a458]/40 bg-[#17171a] px-3 py-1 font-medium text-[#e0a458] hover:bg-[#e0a458]/20"
           >
             重新加载
           </button>
@@ -160,19 +160,19 @@ export function ClippedQuestionImage({
 
   return (
     <>
-      <figure className="my-4 rounded-xl border border-white/15 bg-[#141416] p-3 sm:p-4">
+      <figure className="my-3.5 rounded-[14px] border border-white/[0.06] bg-[#17171a] p-2.5 sm:p-3.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="font-mono text-[#F8F7F4]/60">
+          <span className="font-mono text-[#8a8a92]">
             {caption ?? alt}
           </span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setScaleMode((m) => (m === 'fit' ? 'large' : 'fit'))}
-              className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                 scaleMode === 'large'
-                  ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                  : 'border-white/12 bg-[#18181A] text-[#F8F7F4]/70 hover:border-white/30 hover:text-[#F8F7F4]'
+                  ? 'border-[#e0a458]/50 bg-[#e0a458]/15 text-[#f0c48a]'
+                  : 'border-white/10 bg-[#1c1c20] text-[#a8a8ae] hover:border-white/25 hover:text-[#f5f4f0]'
               }`}
             >
               {scaleMode === 'large' ? '恢复适宽' : '125% 放大'}
@@ -180,14 +180,14 @@ export function ClippedQuestionImage({
             <button
               type="button"
               onClick={() => setZoomed(true)}
-              className="inline-flex items-center gap-1 rounded-md border border-white/12 bg-[#18181A] px-2 py-0.5 text-[11px] font-medium text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458]"
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#1c1c20] px-2.5 py-0.5 text-[11px] font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a]"
             >
               <Maximize2 className="h-3 w-3" />
               全屏审图
             </button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-lg bg-white p-3 sm:p-4 shadow-inner">
+        <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#f8f7f4] p-2.5 sm:p-3.5 shadow-[0_8px_28px_rgba(0,0,0,0.35)]">
           <img
             src={src}
             alt={alt}

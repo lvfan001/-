@@ -7,15 +7,15 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #111113;
-        --card: #18181a;
+        --bg: #101012;
+        --card: #17171a;
         --panel: #141416;
-        --border: rgba(255, 255, 255, 0.1);
-        --text: #f8f7f4;
-        --muted: rgba(248, 247, 244, 0.6);
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #f5f4f0;
+        --muted: #8a8a8f;
         --amber: #e0a458;
-        --green: #52b788;
-        --red: #ef6461;
+        --green: #58c88c;
+        --red: #ff7878;
       }
       * { box-sizing: border-box; }
       body {
@@ -249,10 +249,16 @@
     <main class="wrap">
       <header class="top">
         <div>
-          <div class="brand"><span>9701Easytest</span> · 小程序自动批改配置页</div>
-          <p class="sub">填好模型接口后一键生成同步码（GRD1-...），粘贴到微信小程序即可使用</p>
+          <div class="brand"><span>9701Easytest</span> · 模型配置同步</div>
+          <div class="sub" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;">
+            <span style="padding:2px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);">1 填写接口</span>
+            <span>→</span>
+            <span style="padding:2px 8px;border-radius:6px;border:1px solid rgba(224,164,88,0.35);background:rgba(224,164,88,0.1);color:#f0c48a;">2 生成 GRD1</span>
+            <span>→</span>
+            <span style="padding:2px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);">3 小程序粘贴</span>
+          </div>
         </div>
-        <div class="badge">✓ 纯浏览器本地编码 · Key 不上传服务器</div>
+        <div class="badge">✓ 纯本地编码 · 不上传 Key</div>
       </header>
 
       <div id="banner" class="banner" role="status"></div>
@@ -311,10 +317,7 @@
         <div class="sync-head">
           <div>
             <div style="font-weight: 600; color: #7fe0af; font-size: 13px">
-              同步至微信小程序「自动批改服务」
-            </div>
-            <div style="font-size: 11px; color: var(--muted); margin-top: 2px">
-              学生同步个人配置；老师激活工作台（教师码 <code>VACHEM</code>）后同步教师配置。
+              同步至小程序
             </div>
           </div>
           <div class="sync-controls">
@@ -331,12 +334,10 @@
         </div>
       </section>
 
-      <section class="steps">
-        <strong>微信小程序内粘贴位置：</strong>
-        <ol>
-          <li><strong>学生端：</strong>打开小程序 → 底部 <strong>「我的」</strong> → <strong>「自动批改服务」</strong> → 选择「粘贴网页同步码」，粘入下方生成的 <code>GRD1-...</code> 口令即可。</li>
-          <li><strong>教师端：</strong>打开小程序 → <strong>「我的 → 教师工作台」</strong>（教师码 <code>VACHEM</code>）→ 切到 <strong>「作业批改」</strong> → 点 <strong>「同步网页批改配置」</strong> 粘入口令即可。</li>
-        </ol>
+      <section class="steps" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <span><strong>学生端</strong> 我的 → 自动批改服务 → 粘贴同步码</span>
+        <span style="opacity:0.4">|</span>
+        <span><strong>教师端</strong> 我的 → 教师工作台 → 同步网页配置</span>
       </section>
     </main>
 

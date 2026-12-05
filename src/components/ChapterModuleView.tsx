@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Filter, Play, RotateCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Filter, Play, RotateCw } from 'lucide-react';
 import type {
   ChapterErrorSummary,
   ChemBranch,
@@ -36,6 +36,7 @@ export function ChapterModuleView({
 }: ChapterModuleViewProps) {
   const [levelFilter, setLevelFilter] = useState<ChemLevel | 'ALL'>('ALL');
   const [branchFilter, setBranchFilter] = useState<ChemBranch | 'ALL'>('ALL');
+  const [filterOpen, setFilterOpen] = useState(false);
   const [practiceFilter, setPracticeFilter] = useState<ChapterPracticeFilter>(
     DEFAULT_CHAPTER_FILTER
   );
@@ -77,252 +78,385 @@ export function ChapterModuleView({
 
   const crossChapterTotal = questions.filter((q) => q.chapters.length >= 2).length;
 
+  const filterChips = [
+    practiceFilter.qType !== 'all'
+      ? practiceFilter.qType === 'mcq'
+        ? '选择题'
+        : '简答题'
+      : '全题型',
+    practiceFilter.status === 'unattempted'
+      ? '未做'
+      : practiceFilter.status === 'mistakes'
+        ? '待清零错题'
+        : '全部状态',
+    practiceFilter.difficulty === 'Core'
+      ? '简单'
+      : practiceFilter.difficulty === 'Standard'
+        ? '中等'
+        : practiceFilter.difficulty === 'Challenging'
+          ? '困难'
+          : null,
+    practiceFilter.limit > 0 ? `${practiceFilter.limit} 题` : '整章',
+  ].filter((x): x is string => Boolean(x));
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F8F7F4]/50">
-            MODULE 02 · 30 CHAPTERS BASIC PRACTICE (2018–2026 · CH 01–30)
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#F8F7F4]">
-            30 章节基础练习
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl font-bold tracking-tight text-[#f5f4f0] sm:text-2xl">
+            30 章节练习
           </h1>
-          <p className="mt-1.5 max-w-3xl text-sm text-[#F8F7F4]/65">
-            严格依据 CAIE 9701 考纲顺序划分：每章仅收录单章可解真题（含 2018–2026 历年扩充，无超前考点），自动按「基础前置 → 标准真题 → 拔高后置」排题，并支持断点续做与微组卷筛选；跨章节综合题（共 {crossChapterTotal} 题）归入「模拟考与跨章练习」。
-          </p>
+          <span className="rounded-full border border-white/10 bg-[#17171a] px-2.5 py-0.5 font-mono text-xs text-[#8a8a92] tabular-nums">
+            {filteredChapters.length} 章
+          </span>
         </div>
 
         <button
           onClick={onGoToMockExam}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/40 bg-[#E0A458]/10 px-3.5 py-2 text-xs font-medium text-[#E0A458] transition-colors hover:bg-[#E0A458] hover:text-[#111113] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-[#e0a458]/20 whitespace-nowrap shrink-0 mp-pill"
         >
-          跨章综合题去模拟考 ({crossChapterTotal} 题)
+          跨章综合 ({crossChapterTotal} 题)
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Practice Filter & Micro-Set Bar */}
-      <section className="rounded-xl border border-white/10 bg-[#18181A] p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#F8F7F4]/85">
-            <Filter className="h-3.5 w-3.5 text-[#E0A458]" />
-            刷题筛选与碎片快刷模式
-          </div>
-          {!isDefaultFilter && (
+      {/* Level & Branch Segmented Controls matching miniprogram/pages/chapters */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mp-tabs max-w-md">
+          {(['ALL', 'AS', 'A2'] as const).map((lvl) => (
             <button
+              key={lvl}
               type="button"
-              onClick={() => setPracticeFilter(DEFAULT_CHAPTER_FILTER)}
-              className="font-mono text-[11px] text-[#E0A458] hover:underline"
+              onClick={() => setLevelFilter(lvl)}
+              className={`mp-tab ${levelFilter === lvl ? 'mp-tab-on' : ''}`}
             >
-              重置筛选条件
+              {lvl === 'ALL' ? '全部 (1–30)' : lvl === 'AS' ? 'AS (1–18)' : 'A2 (19–30)'}
             </button>
-          )}
+          ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#F8F7F4]/45">
-              作答状态
-            </label>
-            <select
-              value={practiceFilter.status}
-              onChange={(e) =>
-                setPracticeFilter((prev) => ({
-                  ...prev,
-                  status: e.target.value as ChapterPracticeFilter['status'],
-                }))
-              }
-              className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-2.5 py-1.5 text-xs text-[#F8F7F4] focus:border-[#E0A458] focus:outline-none"
+        <div className="mp-modes flex-wrap">
+          {(['ALL', 'Physical', 'Inorganic', 'Organic', 'Analytical'] as const).map((br) => (
+            <button
+              key={br}
+              type="button"
+              onClick={() => setBranchFilter(br)}
+              className={`mp-mode ${branchFilter === br ? 'mp-mode-on' : ''}`}
             >
-              <option value="all">全部题目</option>
-              <option value="unattempted">只刷未做题</option>
-              <option value="mistakes">只刷待清零错题</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#F8F7F4]/45">
-              难易梯次
-            </label>
-            <select
-              value={practiceFilter.difficulty}
-              onChange={(e) =>
-                setPracticeFilter((prev) => ({
-                  ...prev,
-                  difficulty: e.target.value as ChapterPracticeFilter['difficulty'],
-                }))
-              }
-              className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-2.5 py-1.5 text-xs text-[#F8F7F4] focus:border-[#E0A458] focus:outline-none"
-            >
-              <option value="all">全梯次（前置→后置）</option>
-              <option value="Core">仅基础前置 (Core)</option>
-              <option value="Standard">仅标准真题</option>
-              <option value="Challenging">仅拔高后置 (Challenging)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#F8F7F4]/45">
-              题型
-            </label>
-            <select
-              value={practiceFilter.qType}
-              onChange={(e) =>
-                setPracticeFilter((prev) => ({
-                  ...prev,
-                  qType: e.target.value as ChapterPracticeFilter['qType'],
-                }))
-              }
-              className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-2.5 py-1.5 text-xs text-[#F8F7F4] focus:border-[#E0A458] focus:outline-none"
-            >
-              <option value="all">选择 + 简答小问</option>
-              <option value="mcq">仅选择题 (P1)</option>
-              <option value="structured">仅简答小问 (P2/P4)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#F8F7F4]/45">
-              单次题量
-            </label>
-            <select
-              value={practiceFilter.limit}
-              onChange={(e) =>
-                setPracticeFilter((prev) => ({
-                  ...prev,
-                  limit: Number(e.target.value) as 0 | 10 | 15,
-                }))
-              }
-              className="mt-1 w-full rounded-lg border border-white/12 bg-[#111113] px-2.5 py-1.5 text-xs text-[#F8F7F4] focus:border-[#E0A458] focus:outline-none"
-            >
-              <option value={0}>整章全部</option>
-              <option value={10}>碎片快刷 10 题</option>
-              <option value={15}>课后强化 15 题</option>
-            </select>
-          </div>
+              {br === 'ALL'
+                ? '全部分支'
+                : br === 'Physical'
+                  ? '物理化学'
+                  : br === 'Inorganic'
+                    ? '无机化学'
+                    : br === 'Organic'
+                      ? '有机化学'
+                      : '波谱分析'}
+            </button>
+          ))}
         </div>
+      </div>
+
+      {/* Collapsible Filter Box matching .filter-box in chapters.wxml */}
+      <section className="overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#17171a]">
+        <button
+          type="button"
+          onClick={() => setFilterOpen((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.02]"
+        >
+          <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
+            <Filter className="h-3.5 w-3.5 shrink-0 text-[#e0a458]" />
+            {filterChips.map((chip) => (
+              <span
+                key={chip}
+                className={`rounded-md px-2 py-0.5 text-[11px] ${
+                  !isDefaultFilter
+                    ? 'bg-[#e0a458]/14 font-medium text-[#f0c48a]'
+                    : 'bg-white/[0.05] text-[#9c9ca4]'
+                }`}
+              >
+                {chip}
+              </span>
+            ))}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#e0a458]">
+            {filterOpen ? '收起' : '筛选'}
+            {filterOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </span>
+        </button>
+
+        {filterOpen && (
+          <div className="space-y-3 border-t border-white/[0.06] px-4 py-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-12 shrink-0 text-xs text-[#7f7f88]">题型</span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { value: 'all', label: '全部题型' },
+                    { value: 'mcq', label: '选择题' },
+                    { value: 'structured', label: '简答题' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      setPracticeFilter((prev) => ({ ...prev, qType: opt.value }))
+                    }
+                    className={`rounded-lg border px-3 py-1 text-xs transition-colors ${
+                      practiceFilter.qType === opt.value
+                        ? 'border-[#e0a458]/50 bg-[#e0a458]/16 font-semibold text-[#f0c48a]'
+                        : 'border-white/[0.07] bg-white/[0.04] text-[#a8a8b0] hover:text-[#f5f4f0]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-12 shrink-0 text-xs text-[#7f7f88]">状态</span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { value: 'all', label: '全部' },
+                    { value: 'unattempted', label: '未做' },
+                    { value: 'mistakes', label: '待清零错题' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      setPracticeFilter((prev) => ({ ...prev, status: opt.value }))
+                    }
+                    className={`rounded-lg border px-3 py-1 text-xs transition-colors ${
+                      practiceFilter.status === opt.value
+                        ? 'border-[#e0a458]/50 bg-[#e0a458]/16 font-semibold text-[#f0c48a]'
+                        : 'border-white/[0.07] bg-white/[0.04] text-[#a8a8b0] hover:text-[#f5f4f0]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-12 shrink-0 text-xs text-[#7f7f88]">难度</span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { value: 'all', label: '全部' },
+                    { value: 'Core', label: '简单' },
+                    { value: 'Standard', label: '中等' },
+                    { value: 'Challenging', label: '困难' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      setPracticeFilter((prev) => ({ ...prev, difficulty: opt.value }))
+                    }
+                    className={`rounded-lg border px-3 py-1 text-xs transition-colors ${
+                      practiceFilter.difficulty === opt.value
+                        ? 'border-[#e0a458]/50 bg-[#e0a458]/16 font-semibold text-[#f0c48a]'
+                        : 'border-white/[0.07] bg-white/[0.04] text-[#a8a8b0] hover:text-[#f5f4f0]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-12 shrink-0 text-xs text-[#7f7f88]">题量</span>
+              <div className="flex flex-wrap gap-1.5">
+                {([0, 10, 15] as const).map((lim) => (
+                  <button
+                    key={lim}
+                    type="button"
+                    onClick={() =>
+                      setPracticeFilter((prev) => ({ ...prev, limit: lim }))
+                    }
+                    className={`rounded-lg border px-3 py-1 text-xs transition-colors ${
+                      practiceFilter.limit === lim
+                        ? 'border-[#e0a458]/50 bg-[#e0a458]/16 font-semibold text-[#f0c48a]'
+                        : 'border-white/[0.07] bg-white/[0.04] text-[#a8a8b0] hover:text-[#f5f4f0]'
+                    }`}
+                  >
+                    {lim === 0 ? '整章' : `${lim} 题`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setPracticeFilter(DEFAULT_CHAPTER_FILTER)}
+                className="text-[#8a8a92] hover:text-[#f5f4f0]"
+              >
+                重置
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterOpen(false)}
+                className="font-semibold text-[#e0a458] hover:text-[#f0c48a]"
+              >
+                完成
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#18181A] p-1">
-            {(['ALL', 'AS', 'A2'] as const).map((lvl) => (
-              <button
-                key={lvl}
-                onClick={() => setLevelFilter(lvl)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  levelFilter === lvl
-                    ? 'bg-[#27272B] text-[#F8F7F4]'
-                    : 'text-[#F8F7F4]/55 hover:text-[#F8F7F4]'
-                }`}
-              >
-                {lvl === 'ALL' ? '全部 (Ch 1–30)' : lvl === 'AS' ? 'AS (Ch 1–18)' : 'A2 (Ch 19–30)'}
-              </button>
-            ))}
-          </div>
+      {/* Chapter Cards matching .chapter in chapters.wxss */}
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        {filteredChapters.map((item) => {
+          const ch = item.chapter;
+          const stats = getSingleChapterStats(ch.id);
+          const pct = Math.round(item.errorRate * 100);
+          const resumeEntry = chapterResumeMap[ch.id];
+          const canResume =
+            isDefaultFilter &&
+            Boolean(resumeEntry) &&
+            resumeEntry.lastIndex > 0 &&
+            resumeEntry.lastIndex < stats.total;
 
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#18181A] p-1">
-            {(['ALL', 'Physical', 'Inorganic', 'Organic', 'Analytical'] as const).map((br) => (
-              <button
-                key={br}
-                onClick={() => setBranchFilter(br)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  branchFilter === br
-                    ? 'bg-[#27272B] text-[#F8F7F4]'
-                    : 'text-[#F8F7F4]/55 hover:text-[#F8F7F4]'
-                }`}
-              >
-                {br === 'ALL'
-                  ? '全部分支'
-                  : br === 'Physical'
-                    ? '物理化学'
-                    : br === 'Inorganic'
-                      ? '无机化学'
-                      : br === 'Organic'
-                        ? '有机化学'
-                        : '波谱分析'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredChapters.map((item) => {
-            const ch = item.chapter;
-            const stats = getSingleChapterStats(ch.id);
-            const pct = Math.round(item.errorRate * 100);
-            const resumeEntry = chapterResumeMap[ch.id];
-            const canResume =
-              isDefaultFilter &&
-              Boolean(resumeEntry) &&
-              resumeEntry.lastIndex > 0 &&
-              resumeEntry.lastIndex < stats.total;
-
-            return (
-              <div
-                key={ch.id}
-                className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#18181A] p-5 transition-colors hover:border-white/20"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#F8F7F4]/50">
-                    <span className="font-mono font-semibold text-[#E0A458] tabular-nums">
-                      {ch.code} · {ch.level} · {ch.branch}
+          return (
+            <div
+              key={ch.id}
+              className="flex flex-col justify-between rounded-[14px] border border-white/[0.06] bg-[#18181b] p-4 sm:p-5 transition-colors hover:border-white/15"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
+                    <span className="font-mono text-xs font-semibold text-[#e0a458]">
+                      {ch.code}
                     </span>
-                    <span className="font-mono tabular-nums">
-                      {item.attempts > 0
-                        ? `错误率 ${pct}% (${item.wrongCount}/${item.attempts})`
-                        : '尚未作答'}
+                    <span className="text-sm font-semibold text-[#f8f7f4] sm:text-base">
+                      {ch.titleEn}
                     </span>
                   </div>
-                  <h3 className="mt-1.5 text-base font-semibold text-[#F8F7F4]">
-                    {ch.titleEn}
-                  </h3>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#F8F7F4]/65">
-                    核心考点：{ch.keyTopics.join(' · ')}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#8a8a8f]">
+                    <span>{ch.titleZh}</span>
+                    {item.attempts > 0 && (
+                      <span className="rounded-md bg-[#ff7878]/12 px-1.5 py-0.5 font-mono text-[11px] text-[#ff9b9b] tabular-nums">
+                        错 {pct}%
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Proportional 3-Segment Difficulty Bar + Legend */}
+                  <div className="mt-3 space-y-1.5">
+                    {stats.total > 0 && (
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                        {stats.core > 0 && (
+                          <div
+                            className="bg-[#58c88c]/85"
+                            style={{ width: `${(stats.core / stats.total) * 100}%` }}
+                          />
+                        )}
+                        {stats.standard > 0 && (
+                          <div
+                            className="bg-white/30"
+                            style={{ width: `${(stats.standard / stats.total) * 100}%` }}
+                          />
+                        )}
+                        {stats.challenging > 0 && (
+                          <div
+                            className="bg-[#ff7878]/85"
+                            style={{ width: `${(stats.challenging / stats.total) * 100}%` }}
+                          />
+                        )}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-1.5 text-[11px] tabular-nums">
+                      <span className="rounded-md bg-[#58c88c]/10 px-2 py-0.5 text-[#7fe0af]">
+                        简单 {stats.core}
+                      </span>
+                      <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[#a8a8ae]">
+                        中等 {stats.standard}
+                      </span>
+                      <span className="rounded-md bg-[#ff7878]/10 px-2 py-0.5 text-[#ff9b9b]">
+                        困难 {stats.challenging}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3.5">
-                  <div className="space-y-0.5">
-                    <div className="font-mono text-xs text-[#F8F7F4]/75 tabular-nums">
-                      {isDefaultFilter
-                        ? `基础单章 ${stats.total} 题 · 已练 ${stats.attempted}/${stats.total}`
-                        : `符合筛选 ${stats.matchedCount} 题（共 ${stats.total} 题）`}
-                    </div>
-                    <div className="font-mono text-[11px] text-[#F8F7F4]/45 tabular-nums">
-                      前置基础 {stats.core} · 标准 {stats.standard} · 拔高后置 {stats.challenging}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {canResume && (
-                      <button
-                        type="button"
-                        onClick={() => onStartChapterQuiz(ch.id, { resume: true })}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E0A458]/45 bg-[#E0A458]/12 px-3 py-1.5 text-xs font-semibold text-[#E0A458] transition-colors hover:bg-[#E0A458] hover:text-[#111113] whitespace-nowrap shrink-0"
-                      >
-                        <RotateCw className="h-3.5 w-3.5" />
-                        续做第 {resumeEntry.lastIndex + 1} 题
-                      </button>
-                    )}
-                    <button
-                      onClick={() =>
-                        onStartChapterQuiz(ch.id, {
-                          filter: isDefaultFilter ? undefined : practiceFilter,
-                          resume: false,
-                        })
-                      }
-                      disabled={stats.matchedCount === 0}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#141416] px-3.5 py-1.5 text-xs font-medium text-[#F8F7F4] transition-colors hover:border-[#E0A458] hover:bg-[#E0A458] hover:text-[#111113] disabled:opacity-35 whitespace-nowrap shrink-0"
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      {isDefaultFilter ? '开始阶梯练习' : `刷这 ${stats.matchedCount} 题`}
-                    </button>
+                <div className="shrink-0 text-right tabular-nums">
+                  <div className="text-2xl font-bold leading-none text-[#f5f4f0]">
+                    {isDefaultFilter ? stats.total : stats.matchedCount}
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+                <div className="flex min-w-[110px] flex-1 items-center gap-2.5 text-xs">
+                  {canResume ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onStartChapterQuiz(ch.id, { resume: true })}
+                        className="inline-flex items-center gap-1 rounded-md bg-[#e0a458] px-2.5 py-1 text-[11px] font-semibold text-[#1a1208] hover:bg-[#e8b36d]"
+                      >
+                        <RotateCw className="h-3 w-3" />
+                        续做第 {resumeEntry.lastIndex + 1} 题
+                      </button>
+                      <span className="font-mono text-[11px] text-[#8a8a8f] tabular-nums">
+                        {stats.attempted}/{stats.total}
+                      </span>
+                    </>
+                  ) : (
+                    <div className="flex flex-1 max-w-[170px] items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                        <div
+                          className="h-full rounded-full bg-[#e0a458] transition-all"
+                          style={{
+                            width: `${stats.total ? (stats.attempted / stats.total) * 100 : 0}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] text-[#8a8a8f] tabular-nums">
+                        {isDefaultFilter
+                          ? `${stats.attempted}/${stats.total}`
+                          : `${stats.matchedCount}/${stats.total}`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onStartChapterQuiz(ch.id, {
+                      filter: isDefaultFilter ? undefined : practiceFilter,
+                      resume: false,
+                    })
+                  }
+                  disabled={stats.matchedCount === 0}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e0a458]/40 bg-[#e0a458]/10 px-3.5 py-1.5 text-xs font-semibold text-[#f0c48a] transition-colors hover:bg-[#e0a458] hover:text-[#1a1208] disabled:opacity-35 whitespace-nowrap shrink-0"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  {canResume
+                    ? '从头'
+                    : isDefaultFilter
+                      ? '开始练习'
+                      : `刷这 ${stats.matchedCount} 题`}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

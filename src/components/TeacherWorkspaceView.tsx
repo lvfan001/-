@@ -28,6 +28,7 @@ import {
 } from '../utils/webAiConfig.ts';
 import { AiModelConfigModal } from './AiModelConfigModal.tsx';
 import { ChemText } from './ChemVisuals.tsx';
+import { formatQuestionTitle } from '../utils/paper.ts';
 
 interface TeacherWorkspaceViewProps {
   authToken: string | null;
@@ -751,16 +752,26 @@ export function TeacherWorkspaceView({
 
   if (!authToken || !roleInfo?.loggedIn) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#18181B] p-8 text-center">
-        <KeyRound className="mx-auto h-10 w-10 text-[#E0A458]" />
-        <h2 className="mt-4 text-xl font-bold text-[#F8F7F4]">教师工作台与作业批改系统</h2>
-        <p className="mt-2 text-sm text-[#F8F7F4]/65">
-          请先登录账号，再使用邀请码激活教师工作台（支持多教师隔离、班级/1v1 管理、导入语言模型与视觉模型批改学生简答题与手写稿）。
-        </p>
+      <div className="mp-card mx-auto max-w-2xl p-8 text-center">
+        <KeyRound className="mx-auto h-10 w-10 text-[#e0a458]" />
+        <h2 className="mt-4 text-xl font-bold text-[#f5f4f0]">教师工作台</h2>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="rounded-lg border border-[#e0a458]/40 bg-[#e0a458]/12 px-3 py-1 font-medium text-[#f0c48a]">
+            1 登录账号
+          </span>
+          <span className="text-[#5c5c64]">→</span>
+          <span className="rounded-lg border border-white/[0.08] bg-[#141416] px-3 py-1 text-[#c9c9cf]">
+            2 邀请码激活
+          </span>
+          <span className="text-[#5c5c64]">→</span>
+          <span className="rounded-lg border border-white/[0.08] bg-[#141416] px-3 py-1 text-[#c9c9cf]">
+            3 批改工作台
+          </span>
+        </div>
         <button
           type="button"
           onClick={onRequireLogin}
-          className="mt-6 rounded-xl bg-[#E0A458] px-5 py-2.5 text-sm font-semibold text-[#141416] hover:bg-[#e6b36f]"
+          className="mt-6 px-5 py-2.5 text-sm mp-btn-primary"
         >
           立即登录 / 注册
         </button>
@@ -770,16 +781,20 @@ export function TeacherWorkspaceView({
 
   if (!roleInfo.isTeacher) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-[#18181B] p-8">
+      <div className="mp-card mx-auto max-w-xl p-7 sm:p-8">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#E0A458]/15 p-2.5 text-[#E0A458]">
+          <div className="rounded-xl bg-[#e0a458]/15 p-2.5 text-[#e0a458]">
             <KeyRound className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#F8F7F4]">激活教师工作台</h2>
-            <p className="text-xs text-[#F8F7F4]/60">
-              每个教师账号拥有独立的班级、作业短码、学生提交队列与批改记录。
-            </p>
+            <h2 className="text-lg font-bold text-[#f5f4f0]">激活教师工作台</h2>
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#8a8a92]">
+              <span className="text-[#7fe0af]">✓ 1 已登录</span>
+              <span className="text-[#5c5c64]">→</span>
+              <span className="text-[#f0c48a]">2 邀请码</span>
+              <span className="text-[#5c5c64]">→</span>
+              <span>3 工作台</span>
+            </div>
           </div>
         </div>
 
@@ -787,8 +802,8 @@ export function TeacherWorkspaceView({
           <div
             className={`mt-4 rounded-xl border px-3.5 py-2.5 text-xs ${
               banner.type === 'ok'
-                ? 'border-[#52B788]/40 bg-[#52B788]/10 text-[#52B788]'
-                : 'border-[#EF6461]/40 bg-[#EF6461]/10 text-[#EF6461]'
+                ? 'border-[#58c88c]/40 bg-[#58c88c]/10 text-[#7fe0af]'
+                : 'border-[#ff7878]/40 bg-[#ff7878]/10 text-[#ff9b9b]'
             }`}
           >
             {banner.text}
@@ -797,26 +812,26 @@ export function TeacherWorkspaceView({
 
         <form onSubmit={handleActivateTeacher} className="mt-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-[#F8F7F4]/75">教师称呼（显示给学生）</label>
+            <label className="text-xs font-medium text-[#a8a8ae]">教师称呼（学生端可见）</label>
             <input
               type="text"
               value={teacherNameInput}
               onChange={(e) => setTeacherNameInput(e.target.value)}
-              placeholder="例如：Dr. Li / 李老师"
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#141416] px-3.5 py-2.5 text-sm text-[#F8F7F4] outline-none focus:border-[#E0A458]"
+              placeholder="例如：刘老师 / Mr. Liu"
+              className="mt-1.5 w-full rounded-xl border border-white/14 bg-[#141416] px-3.5 py-2.5 text-sm text-[#f8f7f4] outline-none focus:border-[#e0a458]"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-[#F8F7F4]/75">教师邀请码</label>
+            <label className="text-xs font-medium text-[#a8a8ae]">教师邀请码</label>
             <input
               type="text"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value)}
-              placeholder="请输入教师激活邀请码"
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#141416] px-3.5 py-2.5 text-sm text-[#F8F7F4] outline-none focus:border-[#E0A458]"
+              placeholder="向管理员获取教师邀请码"
+              className="mt-1.5 w-full rounded-xl border border-white/14 bg-[#141416] px-3.5 py-2.5 text-sm text-[#f8f7f4] outline-none focus:border-[#e0a458]"
             />
             {roleInfo.defaultInviteHint && (
-              <p className="mt-1.5 text-[11px] text-[#E0A458]/85">
+              <p className="mt-1.5 text-[11px] text-[#f0c48a]">
                 本地调试默认邀请码：<code>{roleInfo.defaultInviteHint}</code>
               </p>
             )}
@@ -824,10 +839,10 @@ export function TeacherWorkspaceView({
           <button
             type="submit"
             disabled={activating || !inviteCode.trim()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#E0A458] px-4 py-2.5 text-sm font-semibold text-[#141416] hover:bg-[#e6b36f] disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm mp-btn-primary"
           >
             {activating && <Loader2 className="h-4 w-4 animate-spin" />}
-            激活并进入教师工作台
+            立即激活教师端
           </button>
         </form>
       </div>
@@ -837,22 +852,22 @@ export function TeacherWorkspaceView({
   return (
     <div className="space-y-5">
       {/* Header & Tabs */}
-      <div className="rounded-2xl border border-white/10 bg-[#18181B] p-5">
+      <div className="mp-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-[#E0A458]">
-              已认证教师：{roleInfo.teacherName} · Web 端支持导入语言模型与视觉模型协同批改
+            <p className="text-xs font-medium text-[#e0a458]">
+              已认证教师：{roleInfo.teacherName}
             </p>
-            <h1 className="mt-0.5 text-xl font-bold text-[#F8F7F4]">教师工作台与作业批改系统</h1>
+            <h1 className="mt-0.5 text-xl font-bold text-[#f5f4f0]">教师工作台</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setAiConfigModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E0A458]/35 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:bg-[#e0a458]/20 mp-pill"
             >
               <Sliders className="h-3.5 w-3.5" />
-              {hasTextModel(webAi) || hasVisionModel(webAi) ? '已导入 AI 模型' : '导入 AI 模型'}
+              {hasTextModel(webAi) || hasVisionModel(webAi) ? '已配置 AI 模型' : '配置 AI 模型'}
             </button>
             <button
               type="button"
@@ -861,7 +876,7 @@ export function TeacherWorkspaceView({
                 loadSubmissionsQueue();
                 loadReports();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#141416] px-3 py-1.5 text-xs text-[#F8F7F4]/80 hover:border-white/25"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#141416] px-3 py-1.5 text-xs text-[#c9c9cf] hover:border-white/25"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               刷新
@@ -874,27 +889,27 @@ export function TeacherWorkspaceView({
             [
               {
                 id: 'grade',
-                label: `批改作业 (待批 ${pendingCount})`,
+                label: `批改 (${pendingCount})`,
                 icon: <ClipboardCheck className="h-3.5 w-3.5" />,
               },
               {
                 id: 'board',
-                label: `作业看板 (${assignments.length})`,
+                label: `已发作业 (${assignments.length})`,
                 icon: <LayoutList className="h-3.5 w-3.5" />,
               },
               {
                 id: 'publish',
-                label: '布置作业',
+                label: '布置',
                 icon: <FilePlus2 className="h-3.5 w-3.5" />,
               },
               {
                 id: 'students',
-                label: '班级 / 1v1',
+                label: '班级 / 学生',
                 icon: <Users className="h-3.5 w-3.5" />,
               },
               {
                 id: 'models',
-                label: 'AI 模型配置',
+                label: 'AI 模型',
                 icon: <Bot className="h-3.5 w-3.5" />,
               },
               {
@@ -914,8 +929,8 @@ export function TeacherWorkspaceView({
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                 tab === item.id
-                  ? 'bg-[#E0A458] text-[#141416]'
-                  : 'border border-white/10 bg-[#141416] text-[#F8F7F4]/75 hover:border-white/25'
+                  ? 'bg-[#e0a458] font-bold text-[#1a1208]'
+                  : 'border border-white/[0.08] bg-[#1a1a1d] text-[#a8a8ae] hover:border-white/20 hover:text-[#f5f4f0]'
               }`}
             >
               {item.icon}
@@ -929,8 +944,8 @@ export function TeacherWorkspaceView({
         <div
           className={`rounded-xl border px-4 py-2.5 text-xs ${
             banner.type === 'ok'
-              ? 'border-[#52B788]/40 bg-[#52B788]/10 text-[#52B788]'
-              : 'border-[#EF6461]/40 bg-[#EF6461]/10 text-[#EF6461]'
+              ? 'border-[#58c88c]/40 bg-[#58c88c]/10 text-[#7fe0af]'
+              : 'border-[#ff7878]/40 bg-[#ff7878]/10 text-[#ff9b9b]'
           }`}
         >
           {banner.text}
@@ -993,36 +1008,36 @@ export function TeacherWorkspaceView({
                   key={sub._id}
                   type="button"
                   onClick={() => openSubmissionDetail(sub._id)}
-                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#18181B] p-4 text-left transition hover:border-[#E0A458]/60"
+                  className="mp-card flex flex-col justify-between p-4 text-left transition hover:border-[#e0a458]/55"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#F8F7F4]">{sub.displayName}</span>
+                        <span className="font-bold text-[#f5f4f0]">{sub.displayName}</span>
                         {sub.className && (
-                          <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-[#F8F7F4]/65">
+                          <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] text-[#c9c9cf]">
                             {sub.className}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-[#F8F7F4]/70">
+                      <p className="mt-1 text-xs text-[#a8a8ae]">
                         {sub.assignmentTitle} ·{' '}
-                        <code className="text-[#E0A458]">{sub.shortCode}</code>
+                        <code className="text-[#e0a458]">{sub.shortCode}</code>
                       </p>
                     </div>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                         sub.teacherReviewed
-                          ? 'bg-[#52B788]/15 text-[#52B788]'
-                          : 'bg-[#E0A458]/15 text-[#E0A458]'
+                          ? 'bg-[#58c88c]/16 text-[#7fe0af]'
+                          : 'bg-[#ff7878]/16 text-[#ff9b9b]'
                       }`}
                     >
                       {sub.teacherReviewed ? '已批改' : '待批改'}
                     </span>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs text-[#F8F7F4]/65">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs text-[#8a8a8f]">
                     <span>
-                      得分 {sub.earnedMarks}/{sub.totalMarks} ({sub.percentage}% ·{' '}
+                      得分 <strong className="text-[#e0a458]">{sub.earnedMarks}/{sub.totalMarks}</strong> ({sub.percentage}% ·{' '}
                       {sub.estimatedGrade})
                     </span>
                     <span>
@@ -1112,30 +1127,32 @@ export function TeacherWorkspaceView({
                         : ans.awardedMarks ?? 0);
                     const refOpen = Boolean(expandedRefIds[ans.id]);
 
+                    const qt = formatQuestionTitle(ans.paperCode, ans.questionNumber, ans.subPart);
+
                     return (
                       <div
                         key={ans.id}
-                        className="rounded-2xl border border-white/10 bg-[#18181B] p-5"
+                        className="mp-card p-5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="rounded-md bg-white/10 px-2 py-0.5 font-semibold text-[#F8F7F4]">
-                              第 {idx + 1} 题
+                            <span className="rounded-md bg-white/10 px-2 py-0.5 font-semibold text-[#f5f4f0]">
+                              Q{idx + 1}
                             </span>
                             {ans.paperCode && (
-                              <span className="text-[#F8F7F4]/60">
-                                {ans.paperCode} Q{ans.questionNumber}
-                                {ans.subPart || ''}
+                              <span className="font-mono font-semibold text-[#c9c9cf]">
+                                {qt.title}
                               </span>
                             )}
+                            {qt.yearTag && <span className="mp-year-pill">{qt.yearTag}</span>}
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] ${
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
                                 isStruct
-                                  ? 'bg-[#E0A458]/15 text-[#E0A458]'
-                                  : 'bg-sky-500/15 text-sky-300'
+                                  ? 'bg-[#e0a458]/16 text-[#e0a458]'
+                                  : 'bg-white/[0.08] text-[#c9c9cf]'
                               }`}
                             >
-                              {isStruct ? `简答题 · ${ans.marks} 分` : `选择题 · ${ans.marks} 分`}
+                              {isStruct ? `简答 · ${ans.marks} 分` : `选择 · ${ans.marks} 分`}
                             </span>
                           </div>
 
@@ -1604,10 +1621,10 @@ export function TeacherWorkspaceView({
             <button
               type="button"
               onClick={() => setPubKind('chapter')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-medium ${
                 pubKind === 'chapter'
-                  ? 'bg-[#E0A458] text-[#141416]'
-                  : 'border border-white/10 bg-[#141416] text-[#F8F7F4]/75'
+                  ? 'bg-[#e0a458] font-bold text-[#1a1208]'
+                  : 'border border-white/10 bg-[#141416] text-[#a8a8ae]'
               }`}
             >
               按章节抽题
@@ -1615,10 +1632,10 @@ export function TeacherWorkspaceView({
             <button
               type="button"
               onClick={() => setPubKind('mock-preset')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-medium ${
                 pubKind === 'mock-preset'
-                  ? 'bg-[#E0A458] text-[#141416]'
-                  : 'border border-white/10 bg-[#141416] text-[#F8F7F4]/75'
+                  ? 'bg-[#e0a458] font-bold text-[#1a1208]'
+                  : 'border border-white/10 bg-[#141416] text-[#a8a8ae]'
               }`}
             >
               AS / A2 套卷模拟抽题
@@ -1733,20 +1750,20 @@ export function TeacherWorkspaceView({
           <button
             type="submit"
             disabled={publishing}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#E0A458] px-5 py-2.5 text-xs font-semibold text-[#141416] hover:bg-[#e6b36f] disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs mp-btn-primary"
           >
             {publishing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             发布作业并生成分享短码
           </button>
 
           {publishedAssignment && (
-            <div className="rounded-xl border border-[#52B788]/40 bg-[#52B788]/10 p-4 text-xs text-[#F8F7F4]">
-              <p className="font-semibold text-[#52B788]">
+            <div className="rounded-xl border border-[#58c88c]/40 bg-[#58c88c]/10 p-4 text-xs text-[#f5f4f0]">
+              <p className="font-semibold text-[#7fe0af]">
                 作业发布成功：{publishedAssignment.title}（{publishedAssignment.questionCount} 题）
               </p>
               <p className="mt-1">
-                学生打开「作业中心」或「导入作业码」，输入短码{' '}
-                <code className="rounded bg-black/40 px-2 py-0.5 text-sm font-bold text-[#E0A458]">
+                学生打开「作业中心」或「作业码」，输入短码{' '}
+                <code className="rounded bg-black/40 px-2 py-0.5 text-sm font-bold text-[#e0a458]">
                   {publishedAssignment.shortCode}
                 </code>{' '}
                 即可开始作答并提交给你批改。
@@ -1879,10 +1896,10 @@ export function TeacherWorkspaceView({
                   key={f}
                   type="button"
                   onClick={() => setReportFilter(f)}
-                  className={`rounded-lg px-3 py-1 text-xs ${
+                  className={`rounded-full px-3.5 py-1 text-xs font-medium ${
                     reportFilter === f
-                      ? 'bg-[#E0A458] text-[#141416]'
-                      : 'bg-[#141416] text-[#F8F7F4]/70'
+                      ? 'bg-[#e0a458] font-bold text-[#1a1208]'
+                      : 'bg-[#141416] text-[#a8a8ae]'
                   }`}
                 >
                   {f === 'open' ? '待处理' : '全部'}

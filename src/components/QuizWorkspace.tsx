@@ -7,6 +7,7 @@ import {
   Ban,
   BookOpen,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
   Download,
@@ -40,6 +41,7 @@ import {
   parseMarkSchemeItems,
 } from '../utils/markscheme.ts';
 import { hasTextModel, hasVisionModel, loadWebAiConfig } from '../utils/webAiConfig.ts';
+import { COMBO_HINTS, formatQuestionTitle, isComboMcq } from '../utils/paper.ts';
 import { ChemDiagram, ChemText, ClippedQuestionImage } from './ChemVisuals.tsx';
 import { DataBookletDrawer } from './DataBookletDrawer.tsx';
 import { PrintableWorksheetModal } from './PrintableWorksheetModal.tsx';
@@ -199,19 +201,19 @@ export function QuizWorkspace({
   function getDifficultyBadge(diff: Question['difficulty']): { label: string; cls: string } {
     if (diff === 'Core') {
       return {
-        label: '基础前置',
-        cls: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300',
+        label: '简单',
+        cls: 'border-[#58c88c]/35 bg-[#58c88c]/10 text-[#7fe0af]',
       };
     }
     if (diff === 'Challenging') {
       return {
-        label: '拔高后置',
-        cls: 'border-[#E0A458]/40 bg-[#E0A458]/14 text-[#E0A458]',
+        label: '困难',
+        cls: 'border-[#ff7878]/35 bg-[#ff7878]/10 text-[#ff9b9b]',
       };
     }
     return {
-      label: '标准真题',
-      cls: 'border-white/15 bg-white/[0.04] text-[#F8F7F4]/70',
+      label: '中等',
+      cls: 'border-white/12 bg-white/[0.04] text-[#a8a8ae]',
     };
   }
 
@@ -343,15 +345,16 @@ export function QuizWorkspace({
     });
   }
 
-  function handleRevealStructuredMs() {
+  function handleToggleStructuredMs() {
     if (!currentQ) return;
+    const nextOpen = !currentAns.msRevealed;
     const suggested =
       currentAns.selfScore !== undefined
         ? currentAns.selfScore
         : currentAns.aiGrade?.awardedMarks;
     updateAnswer(currentQ.id, {
-      msRevealed: true,
-      ...(suggested !== undefined ? { selfScore: suggested } : {}),
+      msRevealed: nextOpen,
+      ...(nextOpen && suggested !== undefined ? { selfScore: suggested } : {}),
     });
   }
 
@@ -788,37 +791,37 @@ export function QuizWorkspace({
 
   if (mockReport) {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F8F7F4]/50">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e0a458]">
               MOCK ASSESSMENT REPORT
             </p>
-            <h1 className="mt-1.5 text-2xl font-semibold text-[#F8F7F4]">
-              模拟考测评成绩单 · {mockReport.title}
+            <h1 className="mt-1 text-xl font-bold text-[#f5f4f0] sm:text-2xl">
+              模考报告 · {mockReport.title}
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {onRollbackCurrentSession &&
               (!confirmRollback ? (
                 <button
                   onClick={() => setConfirmRollback(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/35 bg-[#E0A458]/10 px-3 py-2 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 mp-pill"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  回退本次模考记录
+                  回退本次模考
                 </button>
               ) : (
                 <div className="inline-flex items-center gap-1.5">
                   <button
                     onClick={handleExecuteRollback}
-                    className="rounded-lg bg-[#E0A458] px-3 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs whitespace-nowrap mp-btn-primary"
                   >
-                    确认撤回本次模考
+                    确认撤回
                   </button>
                   <button
                     onClick={() => setConfirmRollback(false)}
-                    className="rounded-lg border border-white/15 bg-[#18181A] px-2.5 py-2 text-xs text-[#F8F7F4]/70 whitespace-nowrap"
+                    className="rounded-xl border border-white/12 bg-[#17171a] px-2.5 py-1.5 text-xs text-[#a8a8ae] whitespace-nowrap"
                   >
                     取消
                   </button>
@@ -826,59 +829,60 @@ export function QuizWorkspace({
               ))}
             <button
               onClick={() => setPrintModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458]/50 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#17171a] px-3 py-1.5 text-xs font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
             >
               <Printer className="h-3.5 w-3.5" />
-              打印 / PDF 试卷
+              导出可打印卷
             </button>
             <button
               onClick={() => setShowChinese((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458]/50 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#17171a] px-3 py-1.5 text-xs font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
             >
               <Languages className="h-3.5 w-3.5" />
-              {showChinese ? '隐藏中文翻译' : '显示中文翻译'}
+              {showChinese ? '隐藏中文' : '显示中文'}
             </button>
             <button
               onClick={onExit}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#E0A458] px-4 py-2 text-sm font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs whitespace-nowrap shrink-0 mp-btn-primary"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               返回工作台
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#18181A] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F8F7F4]/50">
+        <div className="mp-hero grid grid-cols-2 divide-y divide-white/[0.07] text-center sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="p-4 sm:p-5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8a8a8f]">
               总得分
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-semibold text-[#F8F7F4] tabular-nums">
-              {mockReport.earnedMarks} / {mockReport.totalMarks}
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#f5f4f0] tabular-nums">
+              {mockReport.earnedMarks}
+              <span className="text-sm font-normal text-[#8a8a8f]">/{mockReport.totalMarks}</span>
             </div>
           </div>
-          <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F8F7F4]/50">
+          <div className="p-4 sm:p-5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8a8a8f]">
               得分率
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-semibold text-[#F8F7F4] tabular-nums">
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#f5f4f0] tabular-nums">
               {mockReport.percentage}%
             </div>
           </div>
-          <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F8F7F4]/50">
-              CAIE 9701 预估等级
+          <div className="p-4 sm:p-5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8a8a8f]">
+              CAIE 预估等级
             </div>
-            <div className="mt-1.5 flex items-center gap-2 font-mono text-2xl font-bold text-[#E0A458]">
+            <div className="mt-1.5 flex items-center justify-center gap-1.5 font-mono text-2xl font-extrabold text-[#e0a458]">
               <Award className="h-5 w-5" />
               {mockReport.estimatedGrade}
             </div>
           </div>
-          <div className="p-5">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F8F7F4]/50">
-              本次错题数
+          <div className="p-4 sm:p-5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8a8a8f]">
+              错题
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-semibold text-red-300 tabular-nums">
+            <div className="mt-1.5 font-mono text-2xl font-bold text-[#ff9b9b] tabular-nums">
               {mockReport.wrongQuestionIds.length} 题
             </div>
           </div>
@@ -886,12 +890,12 @@ export function QuizWorkspace({
 
         {session.homework && (
           <div
-            className={`rounded-xl border p-4 text-xs ${
+            className={`rounded-[14px] border p-4 text-xs ${
               homeworkSyncState.status === 'ok'
-                ? 'border-[#52B788]/40 bg-[#52B788]/10 text-[#52B788]'
+                ? 'border-[#58c88c]/40 bg-[#58c88c]/10 text-[#7fe0af]'
                 : homeworkSyncState.status === 'err'
-                  ? 'border-[#EF6461]/40 bg-[#EF6461]/10 text-[#EF6461]'
-                  : 'border-[#E0A458]/40 bg-[#E0A458]/10 text-[#E0A458]'
+                  ? 'border-[#ff7878]/40 bg-[#ff7878]/10 text-[#ff9b9b]'
+                  : 'border-[#e0a458]/40 bg-[#e0a458]/10 text-[#f0c48a]'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -899,7 +903,7 @@ export function QuizWorkspace({
                 <p className="font-semibold">
                   云端作业回传（短码 {session.homework.shortCode} · {session.homework.teacherName}）
                 </p>
-                <p className="mt-0.5 text-[#F8F7F4]/85">
+                <p className="mt-0.5 text-[#f5f4f0]/85">
                   {homeworkSyncState.msg || '正在准备提交作答给老师...'}
                 </p>
               </div>
@@ -909,7 +913,7 @@ export function QuizWorkspace({
                     <button
                       type="button"
                       onClick={onRequireLogin}
-                      className="rounded-lg bg-[#E0A458] px-3 py-1.5 font-semibold text-[#111113]"
+                      className="px-3 py-1.5 text-xs mp-btn-primary"
                     >
                       去登录
                     </button>
@@ -917,7 +921,7 @@ export function QuizWorkspace({
                   <button
                     type="button"
                     onClick={() => syncHomeworkSubmission(answers)}
-                    className="rounded-lg border border-[#E0A458]/50 bg-[#141416] px-3 py-1.5 font-medium text-[#E0A458]"
+                    className="px-3 py-1.5 text-xs mp-btn-ghost"
                   >
                     重新提交给老师
                   </button>
@@ -928,14 +932,14 @@ export function QuizWorkspace({
         )}
 
         {session.realPaperFiles && session.realPaperFiles.length > 0 && (
-          <div className="rounded-xl border border-emerald-500/25 bg-[#18181A] p-5">
+          <div className="mp-card border-[#58c88c]/25 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7fe0af]">
                   OFFICIAL REAL PAPER FILES
                 </div>
-                <div className="mt-1 text-sm font-semibold text-[#F8F7F4]">
-                  本场实测套卷官方原卷（QP）与评分标准（MS）PDF
+                <div className="mt-1 text-sm font-semibold text-[#f5f4f0]">
+                  本套试卷官方原卷（QP）与评分标准（MS）PDF
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -949,7 +953,7 @@ export function QuizWorkspace({
                           fileName: ref.qpFileName,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#141416] px-3 py-1.5 font-mono text-xs text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e0a458]/45 px-3 py-1 font-mono text-xs text-[#e0a458] hover:bg-[#e0a458]/10"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       {ref.paperCode} QP
@@ -962,7 +966,7 @@ export function QuizWorkspace({
                           fileName: ref.msFileName,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#58c88c]/40 bg-[#58c88c]/10 px-3 py-1 font-mono text-xs text-[#7fe0af] hover:bg-[#58c88c]/20"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       {ref.paperCode} MS
@@ -987,37 +991,37 @@ export function QuizWorkspace({
               !answers[q.id]?.aiGrade
           ).length;
           return (
-            <div className="rounded-xl border border-[#E0A458]/35 bg-[#E0A458]/[0.08] p-5">
+            <div className="mp-banner p-5">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E0A458]">
-                    POST-MOCK STRUCTURED REVIEW · 实时重算等级
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#e0a458]">
+                    POST-MOCK STRUCTURED REVIEW
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-[#F8F7F4]">
-                    简答小问复核：已完成 {reviewedCount} / {structQs.length} 问
+                  <div className="mt-1 text-sm font-bold text-[#f5f4f0]">
+                    简答改分：已完成 {reviewedCount} / {structQs.length} 问
                   </div>
-                  <p className="mt-0.5 text-xs text-[#F8F7F4]/65">
-                    对照下方每问官方 MS 截图点选得分，或点击一键 AI 批量批改，总分、CAIE 等级与错题库将实时重新校准。
+                  <p className="mt-0.5 text-xs text-[#a8a8ae]">
+                    对照下方官方 MS 勾选得分点，或使用一键 AI 批改，总分与等级将实时校准。
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setAiConfigModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#141416] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458] whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#17171a] px-3 py-2 text-xs font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap"
                   >
-                    <Sliders className="h-3.5 w-3.5 text-[#E0A458]" />
-                    导入 / 配置 AI 模型
+                    <Sliders className="h-3.5 w-3.5 text-[#e0a458]" />
+                    模型配置
                   </button>
                   {gradingProviders.length > 1 && (
                     <select
                       value={selectedProvider}
                       onChange={(e) => setSelectedProvider(e.target.value)}
-                      className="rounded-lg border border-white/15 bg-[#111113] px-2.5 py-2 text-xs text-[#F8F7F4]"
+                      className="rounded-xl border border-white/12 bg-[#141416] px-2.5 py-2 text-xs text-[#f5f4f0]"
                     >
                       {gradingProviders.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.label} {p.supportsVision ? '(支持识图)' : ''}
+                          {p.label} {p.supportsVision ? '(识图)' : ''}
                         </option>
                       ))}
                     </select>
@@ -1026,24 +1030,24 @@ export function QuizWorkspace({
                     type="button"
                     onClick={handleBatchAiGradeMockStructured}
                     disabled={aiGradableCount === 0 || Boolean(batchGradingInfo?.running)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-40 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap mp-btn-primary"
                   >
                     {batchGradingInfo?.running ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        批量批改中 ({batchGradingInfo.done}/{batchGradingInfo.total})
+                        批改中 ({batchGradingInfo.done}/{batchGradingInfo.total})
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-3.5 w-3.5" />
-                        一键 AI 批量批改已写简答 ({aiGradableCount})
+                        一键 AI 批改 ({aiGradableCount})
                       </>
                     )}
                   </button>
                 </div>
               </div>
               {aiGradeError && (
-                <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                <div className="mt-3 rounded-xl border border-[#ff7878]/35 bg-[#ff7878]/10 px-3 py-2 text-xs text-[#ff9b9b]">
                   {aiGradeError}
                 </div>
               )}
@@ -1052,8 +1056,8 @@ export function QuizWorkspace({
         })()}
 
         <div className="space-y-4">
-          <h2 className="text-base font-semibold text-[#F8F7F4]">
-            逐题解析与评分标准复盘（错题已自动同步至错题频率统计）
+          <h2 className="text-sm font-bold text-[#f2f1ed]">
+            逐题解析与评分标准复盘
           </h2>
           {questions.map((q, idx) => {
             const ans = answers[q.id] ?? {};
@@ -1062,17 +1066,24 @@ export function QuizWorkspace({
               ans.selfScore !== undefined
                 ? ans.selfScore
                 : ans.aiGrade?.awardedMarks;
+            const qt = formatQuestionTitle(q.paperCode, q.questionNumber, q.subPart);
             return (
-              <div key={q.id} className="rounded-xl border border-white/10 bg-[#18181A] p-5">
+              <div key={q.id} className="mp-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#F8F7F4]">
-                    第 {idx + 1} 题 · {q.paperCode} Q{q.questionNumber}
-                    {q.subPart ?? ''} · {q.marks} 分 ·{' '}
-                    {q.chapters.map((c) => getChapterById(c)?.code ?? `Ch ${c}`).join(' + ')}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono font-bold text-[#e0a458]">
+                      第 {idx + 1} 题
+                    </span>
+                    <span className="font-mono font-semibold text-[#f5f4f0]">{qt.title}</span>
+                    {qt.yearTag && <span className="mp-year-pill">{qt.yearTag}</span>}
+                    <span className="text-[#8a8a8f] tabular-nums">{q.marks} 分</span>
+                    <span className="font-mono text-[#e0a458]">
+                      {q.chapters.map((c) => getChapterById(c)?.code ?? `Ch ${c}`).join(' + ')}
+                    </span>
+                  </div>
                   <span
-                    className={`inline-flex items-center gap-1 font-medium ${
-                      isWrong ? 'text-red-300' : 'text-emerald-300'
+                    className={`inline-flex items-center gap-1 font-semibold ${
+                      isWrong ? 'text-[#ff9b9b]' : 'text-[#7fe0af]'
                     }`}
                   >
                     {isWrong ? (
@@ -1226,9 +1237,9 @@ export function QuizWorkspace({
                     if (!items.length) return null;
                     const pScores = ans.pointScores ?? {};
                     return (
-                      <div className="mt-3 rounded-xl border border-white/10 bg-[#141416] p-3.5 space-y-2">
-                        <div className="text-xs font-semibold text-[#F8F7F4]/90">
-                          得分点逐条核对（按各条实际分值累加，多分支点可选择具体分值）：
+                      <div className="mt-3 rounded-[14px] border border-white/[0.06] bg-[#17171a] p-3.5 space-y-2">
+                        <div className="text-xs font-semibold text-[#f5f4f0]">
+                          得分点逐条核对：
                         </div>
                         <div className="space-y-2">
                           {items.map((item, idx) => {
@@ -1237,13 +1248,13 @@ export function QuizWorkspace({
                             return (
                               <div
                                 key={idx}
-                                className={`rounded-lg border p-2.5 text-xs ${
+                                className={`rounded-xl border p-2.5 text-xs ${
                                   isOn
-                                    ? 'border-[#E0A458]/50 bg-[#E0A458]/10'
-                                    : 'border-white/10 bg-[#18181A]'
+                                    ? 'border-[#e0a458]/55 bg-[#e0a458]/[0.08]'
+                                    : 'border-white/[0.06] bg-white/[0.03]'
                                 }`}
                               >
-                                <label className="flex cursor-pointer items-start gap-2.5 text-[#F8F7F4]/85">
+                                <label className="flex cursor-pointer items-start gap-2.5 text-[#d8d8de]">
                                   <input
                                     type="checkbox"
                                     checked={isOn}
@@ -1251,20 +1262,20 @@ export function QuizWorkspace({
                                       const next = { ...pScores, [idx]: isOn ? 0 : item.marks };
                                       updateMockPointScores(q, next);
                                     }}
-                                    className="mt-0.5 accent-[#E0A458]"
+                                    className="mt-0.5 accent-[#e0a458]"
                                   />
                                   <div className="flex-1 min-w-0 space-y-1">
                                     <div className="flex flex-wrap items-center gap-1.5">
                                       {item.subLabel && (
-                                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#F8F7F4]/70">
+                                        <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#9e9ea6]">
                                           {item.subLabel}
                                         </span>
                                       )}
                                       <span
                                         className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                                           item.marks >= 2
-                                            ? 'border border-[#E0A458]/45 bg-[#E0A458]/20 text-[#E0A458]'
-                                            : 'bg-emerald-500/15 text-emerald-300'
+                                            ? 'border border-[#e0a458]/45 bg-[#e0a458]/22 text-[#ffd188]'
+                                            : 'bg-[#58c88c]/14 text-[#8fd9b3]'
                                         }`}
                                       >
                                         {ptsGot > 0 && ptsGot < item.marks
@@ -1286,10 +1297,10 @@ export function QuizWorkspace({
                                               const next = { ...pScores, [idx]: scVal };
                                               updateMockPointScores(q, next);
                                             }}
-                                            className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
                                               ptsGot === scVal
-                                                ? 'bg-[#E0A458] text-[#111113]'
-                                                : 'border border-white/15 bg-[#141416] text-[#F8F7F4]/75 hover:border-[#E0A458]'
+                                                ? 'bg-[#e0a458] text-[#1a1208]'
+                                                : 'border border-white/15 bg-[#141416] text-[#c9c9cf] hover:border-[#e0a458]'
                                             }`}
                                           >
                                             {scVal}分
@@ -1326,7 +1337,7 @@ export function QuizWorkspace({
                   />
                 )}
                 <p className="mt-2.5 border-t border-white/[0.06] pt-2.5 text-xs leading-relaxed text-[#F8F7F4]/65">
-                  Examiner Note: <ChemText text={q.explanationEn} />
+                  <ChemText text={q.explanationEn} />
                 </p>
                 {showChinese && q.explanationZh && (
                   <p className="mt-1 text-xs leading-relaxed text-[#F8F7F4]/75">
@@ -1399,6 +1410,12 @@ export function QuizWorkspace({
 
   const modObj = currentQ.moduleId ? getModuleById(currentQ.moduleId) : undefined;
   const diffBadge = getDifficultyBadge(currentQ.difficulty);
+  const currentTitle = formatQuestionTitle(
+    currentQ.paperCode,
+    currentQ.questionNumber,
+    currentQ.subPart
+  );
+  const comboMcq = isComboMcq(currentQ);
   const mcqEntries = questions
     .map((q, idx) => ({ q, idx }))
     .filter((entry) => entry.q.type === 'mcq');
@@ -1408,44 +1425,77 @@ export function QuizWorkspace({
   const hasBothSections = mcqEntries.length > 0 && structuredEntries.length > 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div className="flex items-center gap-3">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458]/50 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17171a] px-3 py-1.5 text-xs font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             退出
           </button>
-          <div>
-            <h1 className="text-base font-semibold text-[#F8F7F4]">{session.title}</h1>
-            <p className="text-xs text-[#F8F7F4]/55">{session.subtitle}</p>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-base font-bold text-[#f5f4f0]">{session.title}</h1>
+              {session.mode === 'practice' && (
+                <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#141416] px-2.5 py-0.5 text-[11px]">
+                  {(
+                    [
+                      { key: 'Core', label: '基础' },
+                      { key: 'Standard', label: '标准' },
+                      { key: 'Challenging', label: '拔高' },
+                    ] as const
+                  ).map((stage, sIdx) => {
+                    const activeStage = (currentQ.difficulty || 'Standard') === stage.key;
+                    return (
+                      <React.Fragment key={stage.key}>
+                        <span
+                          className={
+                            activeStage
+                              ? 'font-semibold text-[#e0a458]'
+                              : 'text-[#6c6c74]'
+                          }
+                        >
+                          {stage.label}
+                        </span>
+                        {sIdx < 2 && <span className="text-[#4a4a52]">→</span>}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              )}
+              {session.mode === 'mock' && session.subtitle && (
+                <span className="truncate rounded-full border border-white/[0.08] bg-[#141416] px-2.5 py-0.5 font-mono text-[11px] text-[#8a8a92]">
+                  {session.paperModeLabel ?? 'Mock'}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {onRollbackCurrentSession &&
             sessionAttemptCount > 0 &&
             (!confirmRollback ? (
               <button
                 onClick={() => setConfirmRollback(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/35 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 mp-pill"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                回退本次记录 ({sessionAttemptCount})
+                回退 ({sessionAttemptCount})
               </button>
             ) : (
               <div className="inline-flex items-center gap-1.5">
                 <button
                   onClick={handleExecuteRollback}
-                  className="rounded-lg bg-[#E0A458] px-3 py-1.5 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs whitespace-nowrap mp-btn-primary"
                 >
-                  确认回退本次记录
+                  确认回退
                 </button>
                 <button
                   onClick={() => setConfirmRollback(false)}
-                  className="rounded-lg border border-white/15 bg-[#18181A] px-2.5 py-1.5 text-xs text-[#F8F7F4]/70 whitespace-nowrap"
+                  className="rounded-xl border border-white/12 bg-[#17171a] px-2.5 py-1.5 text-xs text-[#a8a8ae] whitespace-nowrap"
                 >
                   取消
                 </button>
@@ -1464,10 +1514,10 @@ export function QuizWorkspace({
                       fileName: ref.qpFileName,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#e0a458]/40 bg-[#e0a458]/10 px-2.5 py-1 font-mono text-xs font-medium text-[#f0c48a] hover:bg-[#e0a458]/20 whitespace-nowrap shrink-0"
                 >
-                  <FileText className="h-3.5 w-3.5" />
-                  原卷 {ref.paperCode}
+                  <FileText className="h-3 w-3" />
+                  原卷 PDF
                 </button>
               ))}
             </div>
@@ -1479,31 +1529,31 @@ export function QuizWorkspace({
               setReportMsg(null);
               setReportModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/75 hover:border-[#EF6461]/50 hover:text-[#EF6461] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#17171a] px-2.5 py-1.5 text-xs font-medium text-[#8a8a8f] hover:border-[#ff7878]/45 hover:text-[#ff9b9b] whitespace-nowrap shrink-0"
           >
             <AlertTriangle className="h-3.5 w-3.5" />
-            错图/题目反馈
+            纠错
           </button>
 
           <button
             type="button"
             onClick={() => setBookletOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/35 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458] hover:text-[#111113] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium hover:bg-[#e0a458]/20 whitespace-nowrap shrink-0 mp-pill"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            Data Booklet 速查
+            Data
           </button>
 
           <button
             onClick={() => setShowChinese((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458]/50 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#17171a] px-3 py-1.5 text-xs font-medium text-[#c9c9cf] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
           >
             <Languages className="h-3.5 w-3.5" />
-            {showChinese ? '隐藏中文翻译' : '显示中文翻译'}
+            {showChinese ? '隐藏中文' : '中文'}
           </button>
 
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 font-mono text-xs font-semibold text-[#E0A458] tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-[#E0A458]/80" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17171a] px-3 py-1.5 font-mono text-xs font-semibold text-[#e0a458] tabular-nums">
+            <Clock className="h-3.5 w-3.5 text-[#e0a458]/80" />
             {session.mode === 'mock'
               ? `剩余 ${formatTimer(secondsLeft)}`
               : formatTimer(elapsedSeconds)}
@@ -1512,7 +1562,7 @@ export function QuizWorkspace({
           {session.mode === 'mock' && (
             <button
               onClick={handleSubmitMock}
-              className="rounded-lg bg-[#E0A458] px-4 py-1.5 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap shrink-0"
+              className="px-4 py-1.5 text-xs whitespace-nowrap shrink-0 mp-btn-primary"
             >
               交卷并评分
             </button>
@@ -1521,16 +1571,16 @@ export function QuizWorkspace({
       </div>
 
       {session.homework && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E0A458]/35 bg-[#E0A458]/[0.08] px-4 py-2.5 text-xs">
-          <div className="text-[#F8F7F4]/85">
-            <span className="font-semibold text-[#E0A458]">
+        <div className="mp-banner flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs">
+          <div className="text-[#f5f4f0]/90">
+            <span className="font-semibold text-[#e0a458]">
               云端作业：{session.homework.shortCode}
             </span>
-            <span className="mx-2 text-white/25">|</span>
+            <span className="mx-2 text-white/20">|</span>
             <span>布置教师：{session.homework.teacherName}</span>
             {session.homework.className && <span>（{session.homework.className}）</span>}
             {session.homework.teacherNote && (
-              <span className="ml-2 text-[#F8F7F4]/65">· 教师寄语：{session.homework.teacherNote}</span>
+              <span className="ml-2 text-[#a8a8ae]">· 说明：{session.homework.teacherNote}</span>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -1545,14 +1595,14 @@ export function QuizWorkspace({
                   // ignore storage errors
                 }
               }}
-              placeholder="输入你的实名（便于老师批改）"
-              className="rounded-lg border border-white/15 bg-[#141416] px-2.5 py-1 text-xs text-[#F8F7F4] outline-none focus:border-[#E0A458]"
+              placeholder="输入你的实名"
+              className="rounded-xl border border-white/14 bg-[#141416] px-2.5 py-1 text-xs text-[#f5f4f0] outline-none focus:border-[#e0a458]"
             />
             {session.mode !== 'mock' && (
               <button
                 type="button"
                 onClick={handleSubmitMock}
-                className="rounded-lg bg-[#E0A458] px-3 py-1 font-semibold text-[#111113] hover:bg-[#e6b36f]"
+                className="px-3 py-1 text-xs mp-btn-primary"
               >
                 交卷给老师
               </button>
@@ -1562,47 +1612,45 @@ export function QuizWorkspace({
       )}
 
       {rolledBackNotice && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div className="flex items-center justify-between rounded-[14px] border border-[#58c88c]/35 bg-[#58c88c]/10 px-4 py-2.5 text-xs text-[#7fe0af]">
           <span>已无损回退本次练习记录，题库错题统计与正确率已还原至练习前状态。</span>
           <button
             onClick={() => setRolledBackNotice(false)}
-            className="font-medium text-emerald-200 hover:underline"
+            className="font-semibold hover:underline"
           >
             知道了
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-white/10 bg-[#18181A] p-6 lg:col-span-9">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 text-xs text-[#F8F7F4]/55">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="mp-card p-5 sm:p-6 lg:col-span-9">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-semibold text-[#F8F7F4]">
-                第 {currentIndex + 1} / {questions.length} 题
+              <span className="font-mono text-base font-bold text-[#e0a458] tabular-nums">
+                {currentIndex + 1} / {questions.length}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono">
-                {currentQ.paperCode} Q{currentQ.questionNumber}
-                {currentQ.subPart ?? ''}
+              <span className="font-mono font-medium text-[#c9c9cf]">
+                {currentTitle.title}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
-                {currentQ.marks} mark{currentQ.marks > 1 ? 's' : ''}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-[#E0A458]">
-                {currentQ.chapters.map((id) => getChapterById(id)?.code ?? `Ch ${id}`).join(' + ')}
-              </span>
-              <span
-                className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${diffBadge.cls}`}
-              >
+              {currentQ.type === 'structured' && (
+                <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#c9c9cf] tabular-nums">
+                  {currentQ.marks} 分
+                </span>
+              )}
+              {currentTitle.yearTag && (
+                <span className="mp-year-pill">{currentTitle.yearTag}</span>
+              )}
+              <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${diffBadge.cls}`}>
                 {diffBadge.label}
               </span>
+              <span className="font-mono text-[#e0a458]">
+                {currentQ.chapters.map((id) => getChapterById(id)?.code ?? `Ch ${id}`).join(' + ')}
+              </span>
               {modObj && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{modObj.code}</span>
-                </>
+                <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 font-mono text-[11px] text-[#8a8a8f]">
+                  {modObj.code}
+                </span>
               )}
             </div>
 
@@ -1612,51 +1660,37 @@ export function QuizWorkspace({
               }
               className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
                 flagged[currentQ.id]
-                  ? 'text-[#E0A458]'
-                  : 'text-[#F8F7F4]/45 hover:text-[#F8F7F4]'
+                  ? 'text-[#e0a458]'
+                  : 'text-[#8a8a8f] hover:text-[#f5f4f0]'
               }`}
             >
               <Flag className="h-3.5 w-3.5" />
-              {flagged[currentQ.id] ? '已标记疑难' : '标记'}
+              {flagged[currentQ.id] ? '已标记' : '标记'}
             </button>
           </div>
 
-          {currentQ.type === 'structured' && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E0A458]/30 bg-[#E0A458]/[0.07] px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded bg-[#E0A458] px-2 py-0.5 font-mono text-[11px] font-bold text-[#111113]">
-                  简答小问
-                </span>
-                <span className="font-mono font-semibold text-[#F8F7F4]">
-                  {currentQ.paperCode} · Q{currentQ.questionNumber}
-                  {currentQ.subPart ?? ''}
-                </span>
-                <span className="font-mono text-[#E0A458] tabular-nums">
-                  [{currentQ.marks} mark{currentQ.marks > 1 ? 's' : ''}]
-                </span>
-              </div>
-              {currentQ.clippedImageUrls && currentQ.clippedImageUrls.length > 0 && currentQ.promptEn && (
-                <button
-                  type="button"
-                  onClick={() => setShowExtractedText((v) => !v)}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#F8F7F4]/70 hover:text-[#E0A458]"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  {showExtractedText ? '隐藏文字版题干' : '查看文字版题干'}
-                </button>
-              )}
+          {currentQ.type === 'structured' && currentQ.clippedImageUrls && currentQ.clippedImageUrls.length > 0 && currentQ.promptEn && (
+            <div className="mt-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setShowExtractedText((v) => !v)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#e0a458] hover:text-[#f0c48a]"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                {showExtractedText ? '隐藏英文题干' : '查看英文题干'}
+              </button>
             </div>
           )}
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             {(!(currentQ.clippedImageUrls && currentQ.clippedImageUrls.length > 0) ||
               (currentQ.type === 'structured' && showExtractedText)) && (
-              <p className="whitespace-pre-line rounded-lg border border-white/10 bg-[#141416] px-4 py-3 text-sm leading-relaxed text-[#F8F7F4]/90">
+              <p className="whitespace-pre-line rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-[#f5f4f0]/90">
                 <ChemText text={currentQ.promptEn} />
               </p>
             )}
             {showChinese && currentQ.promptZh && (
-              <p className="whitespace-pre-line rounded-lg border border-white/10 bg-[#141416] px-4 py-3 text-sm leading-relaxed text-[#F8F7F4]/80">
+              <p className="whitespace-pre-line rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-[#c9c9cf]">
                 <ChemText text={currentQ.promptZh} />
               </p>
             )}
@@ -1666,11 +1700,11 @@ export function QuizWorkspace({
             <ClippedQuestionImage
               key={url}
               imageUrl={url}
-              alt={`${currentQ.paperCode} Q${currentQ.questionNumber} Page ${imgIdx + 1}`}
+              alt={`${currentTitle.title} Page ${imgIdx + 1}`}
               caption={
                 currentQ.clippedImageUrls!.length > 1
-                  ? `${currentQ.paperCode} Q${currentQ.questionNumber}${currentQ.subPart ?? ''} 原卷截图（第 ${imgIdx + 1}/${currentQ.clippedImageUrls!.length} 页 · 点击放大）`
-                  : `${currentQ.paperCode} Q${currentQ.questionNumber}${currentQ.subPart ?? ''} 原卷截图（点击放大）`
+                  ? `${currentTitle.title}${currentTitle.yearTag ? ` (${currentTitle.yearTag})` : ''} · 第 ${imgIdx + 1}/${currentQ.clippedImageUrls!.length} 页`
+                  : `${currentTitle.title}${currentTitle.yearTag ? ` (${currentTitle.yearTag})` : ''}`
               }
             />
           ))}
@@ -1696,15 +1730,9 @@ export function QuizWorkspace({
           {currentQ.type === 'mcq' && currentQ.options ? (
             currentQ.clippedImageUrls?.length &&
             currentQ.options.every((o) => o.text.includes('见原卷截图')) ? (
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between text-xs text-[#F8F7F4]/55">
-                  <span>请对照原卷截图选择答案：</span>
-                  <span className="font-mono text-[11px] text-[#F8F7F4]/40">
-                    点右上角 ⊘ 可划掉排除项
-                  </span>
-                </div>
+              <div className="mt-4">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {currentQ.options.map((opt) => {
+                  {currentQ.options.map((opt, oi) => {
                     const isSelected = currentAns.selectedOption === opt.label;
                     const isRevealed =
                       session.mode === 'practice' && currentAns.submittedInPractice;
@@ -1712,31 +1740,50 @@ export function QuizWorkspace({
                     const isEliminated = Boolean(eliminatedOpts[currentQ.id]?.[opt.label]);
 
                     let btnClass =
-                      'border-white/12 bg-[#141416] hover:border-[#E0A458]/60 text-[#F8F7F4]';
+                      'border-white/10 bg-[#1a1a1d] hover:border-[#e0a458]/50 text-[#f5f4f0]';
                     if (isRevealed) {
                       if (isCorrectOpt) {
-                        btnClass = 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200';
+                        btnClass = 'border-[#58c88c] bg-[#58c88c]/14 text-[#7fe0af]';
                       } else if (isSelected && !isCorrectOpt) {
-                        btnClass = 'border-red-500/60 bg-red-500/15 text-red-200';
+                        btnClass = 'border-[#ff7878] bg-[#ff7878]/12 text-[#ff9b9b]';
+                      } else {
+                        btnClass = 'border-white/10 bg-[#1a1a1d] text-[#f5f4f0] opacity-75';
                       }
                     } else if (isSelected) {
-                      btnClass = 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]';
+                      btnClass = 'border-[#e0a458] bg-[#e0a458]/12 text-[#e0a458]';
                     } else if (isEliminated) {
-                      btnClass = 'border-white/[0.06] bg-[#111113] text-[#F8F7F4]/30 line-through';
+                      btnClass = 'border-white/[0.06] bg-[#141416] text-[#8a8a8f] opacity-45 line-through';
                     }
 
                     return (
                       <div key={opt.label} className="relative">
                         <button
                           onClick={() => handleSelectMcq(opt.label)}
-                          className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 font-mono text-sm font-semibold transition-colors ${btnClass}`}
+                          className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border px-3 transition-all active:scale-[0.98] ${btnClass}`}
                         >
-                          <span>{opt.label}</span>
-                          {isRevealed && isCorrectOpt && (
-                            <span className="text-xs font-medium text-emerald-300">✓ 正确</span>
-                          )}
-                          {isRevealed && isSelected && !isCorrectOpt && (
-                            <span className="text-xs font-medium text-red-300">✗ 误选</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xl font-bold leading-tight">{opt.label}</span>
+                            {isRevealed && isCorrectOpt && !comboMcq && (
+                              <Check className="h-4 w-4 text-[#7fe0af]" />
+                            )}
+                            {isRevealed && isSelected && !isCorrectOpt && !comboMcq && (
+                              <X className="h-4 w-4 text-[#ff9b9b]" />
+                            )}
+                          </div>
+                          {comboMcq && COMBO_HINTS[oi] && (
+                            <span
+                              className={`mt-0.5 text-[10px] font-medium leading-none ${
+                                isSelected
+                                  ? 'text-[#e0a458]/80'
+                                  : isRevealed && isCorrectOpt
+                                    ? 'text-[#7fe0af]/80'
+                                    : isRevealed && isSelected && !isCorrectOpt
+                                      ? 'text-[#ff9b9b]/80'
+                                      : 'text-[#8a8a92]'
+                              }`}
+                            >
+                              {COMBO_HINTS[oi]}
+                            </span>
                           )}
                         </button>
                         {!isRevealed && (
@@ -1749,8 +1796,8 @@ export function QuizWorkspace({
                             title={isEliminated ? '取消排除' : '划掉排除此项'}
                             className={`absolute right-1.5 top-1.5 rounded p-1 transition-colors ${
                               isEliminated
-                                ? 'text-red-300 bg-red-500/15'
-                                : 'text-[#F8F7F4]/30 hover:text-[#F8F7F4]/75'
+                                ? 'bg-[#ff7878]/15 text-[#ff9b9b]'
+                                : 'text-[#7f7f88] hover:text-[#f5f4f0]'
                             }`}
                           >
                             <Ban className="h-3 w-3" />
@@ -1762,7 +1809,7 @@ export function QuizWorkspace({
                 </div>
               </div>
             ) : (
-              <div className="mt-6 space-y-2.5">
+              <div className="mt-5 space-y-2.5">
                 {currentQ.options.map((opt) => {
                   const isSelected = currentAns.selectedOption === opt.label;
                   const isRevealed =
@@ -1771,17 +1818,17 @@ export function QuizWorkspace({
                   const isEliminated = Boolean(eliminatedOpts[currentQ.id]?.[opt.label]);
 
                   let btnClass =
-                    'border-white/12 bg-[#141416] hover:border-[#E0A458]/50 text-[#F8F7F4]';
+                    'border-white/10 bg-[#1a1a1d] hover:border-[#e0a458]/50 text-[#f5f4f0]';
                   if (isRevealed) {
                     if (isCorrectOpt) {
-                      btnClass = 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200';
+                      btnClass = 'border-[#58c88c] bg-[#58c88c]/14 text-[#7fe0af]';
                     } else if (isSelected && !isCorrectOpt) {
-                      btnClass = 'border-red-500/60 bg-red-500/15 text-red-200';
+                      btnClass = 'border-[#ff7878] bg-[#ff7878]/12 text-[#ff9b9b]';
                     }
                   } else if (isSelected) {
-                    btnClass = 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]';
+                    btnClass = 'border-[#e0a458] bg-[#e0a458]/12 text-[#e0a458]';
                   } else if (isEliminated) {
-                    btnClass = 'border-white/[0.06] bg-[#111113] text-[#F8F7F4]/30 line-through';
+                    btnClass = 'border-white/[0.06] bg-[#141416] text-[#8a8a8f] opacity-45 line-through';
                   }
 
                   return (
@@ -1790,17 +1837,17 @@ export function QuizWorkspace({
                         onClick={() => handleSelectMcq(opt.label)}
                         className={`flex flex-1 items-center gap-3.5 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${btnClass}`}
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-semibold">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-current/25 font-mono text-xs font-bold">
                           {opt.label}
                         </span>
                         <span className="flex-1">
                           <ChemText text={opt.text} />
                         </span>
                         {isRevealed && isCorrectOpt && (
-                          <span className="text-xs font-semibold text-emerald-300">正确</span>
+                          <span className="text-xs font-semibold text-[#7fe0af]">正确</span>
                         )}
                         {isRevealed && isSelected && !isCorrectOpt && (
-                          <span className="text-xs font-semibold text-red-300">误选</span>
+                          <span className="text-xs font-semibold text-[#ff9b9b]">误选</span>
                         )}
                       </button>
                       {!isRevealed && (
@@ -1808,10 +1855,10 @@ export function QuizWorkspace({
                           type="button"
                           onClick={() => toggleEliminateOption(currentQ.id, opt.label)}
                           title={isEliminated ? '取消排除' : '划掉排除此项'}
-                          className={`rounded-lg border p-2.5 transition-colors ${
+                          className={`rounded-xl border p-2.5 transition-colors ${
                             isEliminated
-                              ? 'border-red-500/40 bg-red-500/15 text-red-300'
-                              : 'border-white/10 bg-[#141416] text-[#F8F7F4]/35 hover:text-[#F8F7F4]/80'
+                              ? 'border-[#ff7878]/40 bg-[#ff7878]/15 text-[#ff9b9b]'
+                              : 'border-white/10 bg-[#1c1c20] text-[#7f7f88] hover:text-[#f5f4f0]'
                           }`}
                         >
                           <Ban className="h-3.5 w-3.5" />
@@ -1823,45 +1870,65 @@ export function QuizWorkspace({
               </div>
             )
           ) : (
-            <div className="mt-6 space-y-4">
+            <div className="mt-4 space-y-3.5">
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-[#F8F7F4]/70">
-                    作答区（支持快捷化学符号、手写板绘制或拍照上传手写草稿）
+                {/* Tools Row matching .q-tools in structured.wxml */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setHandwritingOpen(true)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      currentAns.boardStrokes?.length
+                        ? 'border-[#e0a458]/65 bg-[#e0a458]/14 text-[#f0c48a] font-semibold'
+                        : 'border-white/10 bg-[#1c1c20] text-[#e6e6ec] hover:border-[#e0a458]/50'
+                    }`}
+                  >
+                    <PenTool className="h-3.5 w-3.5 text-[#e0a458]" />
+                    {currentAns.boardStrokes?.length ? '查看手写' : '手写'}
+                  </button>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-[#1c1c20] px-3 py-1.5 text-xs font-medium text-[#e6e6ec] transition-colors hover:border-[#e0a458]/50">
+                    <Camera className="h-3.5 w-3.5 text-[#e0a458]" />
+                    {currentAns.photoDataUrl ? '更换拍照' : '拍照'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={(e) => handleUploadHandwrittenPhoto(currentQ.id, e)}
+                      className="hidden"
+                    />
                   </label>
-                  <div className="flex flex-wrap items-center gap-2">
+                  {currentAns.photoDataUrl && (
                     <button
                       type="button"
-                      onClick={() => setHandwritingOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E0A458]/40 bg-[#E0A458]/10 px-2.5 py-1 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20"
+                      onClick={() => updateAnswer(currentQ.id, { photoDataUrl: undefined })}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#ff7878]/35 bg-[#1c1c20] px-2.5 py-1.5 text-xs text-[#ff9b9b] hover:bg-[#ff7878]/10"
                     >
-                      <PenTool className="h-3.5 w-3.5" />
-                      {currentAns.boardStrokes?.length ? '修改手写板' : '手写板作答'}
+                      <Trash2 className="h-3.5 w-3.5" />
+                      移除
                     </button>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#141416] px-2.5 py-1 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]">
-                      <Camera className="h-3.5 w-3.5 text-[#E0A458]" />
-                      {currentAns.photoDataUrl ? '更换手写照片' : '拍照 / 上传手写稿'}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={(e) => handleUploadHandwrittenPhoto(currentQ.id, e)}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReportMsg(null);
+                      setReportModalOpen(true);
+                    }}
+                    className="ml-auto text-xs text-[#76767e] hover:text-[#c9c9cf]"
+                  >
+                    纠错
+                  </button>
                 </div>
 
-                {/* Chemistry Quick Symbol Bar */}
-                <div className="mt-2 flex flex-wrap items-center gap-1 rounded-t-xl border border-b-0 border-white/15 bg-[#141416] px-2 py-1.5">
-                  <span className="mr-1 font-mono text-[10px] text-[#F8F7F4]/40">符号:</span>
+                {/* Chemistry Quick Symbol Bar matching .symbol-bar */}
+                <div className="mt-3 flex flex-wrap items-center gap-1 rounded-t-xl border border-b-0 border-white/10 bg-[#141416] px-2.5 py-1.5">
+                  <span className="mr-1 text-[11px] text-[#7f7f86]">符号</span>
                   {CHEM_QUICK_SYMBOLS.map((sym) => (
                     <button
                       key={sym.label}
                       type="button"
                       title={sym.title}
                       onClick={() => insertSymbolIntoAnswer(sym.insert)}
-                      className="rounded border border-white/10 bg-[#18181A] px-2 py-0.5 font-mono text-xs text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]"
+                      className="rounded-md border border-white/10 bg-[#1f1f23] px-2 py-0.5 font-mono text-xs text-[#e8e8ee] hover:border-[#e0a458] hover:text-[#e0a458]"
                     >
                       {sym.label}
                     </button>
@@ -1875,23 +1942,23 @@ export function QuizWorkspace({
                   onChange={(e) =>
                     updateAnswer(currentQ.id, { writtenText: e.target.value })
                   }
-                  placeholder="在此输入解题步骤、方程式与结论，或直接点击右上角拍照上传手写结构式/机理箭头..."
-                  className="w-full rounded-b-xl border border-white/15 bg-[#111113] px-3.5 py-2.5 text-sm text-[#F8F7F4] placeholder:text-[#F8F7F4]/35 focus:border-[#E0A458] focus:outline-none"
+                  placeholder="请输入文本"
+                  className="w-full rounded-b-xl border border-white/12 bg-[#1a1a1d] px-3.5 py-2.5 text-sm leading-relaxed text-[#f8f7f4] placeholder:text-[#7f7f88] focus:border-[#e0a458] focus:outline-none"
                 />
 
                 {currentAns.photoDataUrl && (
-                  <div className="mt-2.5 rounded-xl border border-[#E0A458]/30 bg-[#141416] p-3">
+                  <div className="mt-2.5 rounded-xl border border-[#e0a458]/35 bg-[#141416] p-3">
                     <div className="mb-2 flex items-center justify-between text-xs">
-                      <span className="font-mono text-[#E0A458]">
-                        已附手写答卷照片（支持对照 MS 自评或 AI 识图批改）
+                      <span className="font-mono text-[#f0c48a]">
+                        已附手写稿（支持对照答案自评或 AI 批改）
                       </span>
                       <button
                         type="button"
                         onClick={() => updateAnswer(currentQ.id, { photoDataUrl: undefined })}
-                        className="inline-flex items-center gap-1 text-red-300 hover:underline"
+                        className="inline-flex items-center gap-1 text-[#ff9b9b] hover:underline"
                       >
                         <Trash2 className="h-3 w-3" />
-                        移除照片
+                        移除
                       </button>
                     </div>
                     <img
@@ -1904,20 +1971,14 @@ export function QuizWorkspace({
               </div>
 
               {session.mode === 'practice' && (
-                <div className="flex flex-wrap items-center gap-3">
-                  {gradingProviders.length > 1 && (
-                    <select
-                      value={selectedProvider}
-                      onChange={(e) => setSelectedProvider(e.target.value)}
-                      className="rounded-lg border border-white/15 bg-[#111113] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 focus:border-[#E0A458] focus:outline-none"
-                      aria-label="选择批改 AI 模型"
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {!currentAns.submittedInPractice && !session.homework?.antiCheat && (
+                    <button
+                      onClick={handleToggleStructuredMs}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap shrink-0 mp-btn-primary"
                     >
-                      {gradingProviders.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.label} ({p.model}){p.supportsVision ? ' · 支持识图' : ''}
-                        </option>
-                      ))}
-                    </select>
+                      {currentAns.msRevealed ? '收起答案' : '查看答案'}
+                    </button>
                   )}
 
                   <button
@@ -1925,54 +1986,56 @@ export function QuizWorkspace({
                     disabled={
                       (!currentAns.writtenText?.trim() && !currentAns.photoDataUrl) || gradingAi
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#141416] px-3.5 py-2 text-xs font-medium text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458] disabled:opacity-35 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap shrink-0 mp-btn-ghost"
                   >
                     {gradingAi ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Sparkles className="h-3.5 w-3.5 text-[#E0A458]" />
+                      <Sparkles className="h-3.5 w-3.5" />
                     )}
-                    {currentAns.photoDataUrl
-                      ? 'AI 识图按评分标准批改'
-                      : gradingProviders.length === 1
-                        ? `AI 按评分标准批改 (${gradingProviders[0].label})`
-                        : 'AI 按评分标准批改'}
+                    {gradingAi ? '批改中…' : 'AI 批改'}
                   </button>
+
+                  {gradingProviders.length > 1 && (
+                    <select
+                      value={selectedProvider}
+                      onChange={(e) => setSelectedProvider(e.target.value)}
+                      className="rounded-xl border border-white/12 bg-[#141416] px-3 py-2 text-xs font-medium text-[#c9c9cf] focus:border-[#e0a458] focus:outline-none"
+                      aria-label="选择批改 AI 模型"
+                    >
+                      {gradingProviders.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label} ({p.model}){p.supportsVision ? ' · 识图' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => setAiConfigModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#141416] px-3 py-2 text-xs font-medium text-[#F8F7F4]/75 hover:border-[#E0A458] hover:text-[#E0A458] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#1c1c20] px-3 py-2 text-xs font-medium text-[#a8a8ae] hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
                   >
-                    <Sliders className="h-3.5 w-3.5 text-[#E0A458]" />
-                    导入 / 配置 AI 模型
+                    <Sliders className="h-3.5 w-3.5 text-[#e0a458]" />
+                    模型配置
                   </button>
-
-                  {!currentAns.msRevealed && !currentAns.submittedInPractice && !session.homework?.antiCheat && (
-                    <button
-                      onClick={handleRevealStructuredMs}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] whitespace-nowrap shrink-0"
-                    >
-                      查看官方答案 (MS) 并自评得分
-                    </button>
-                  )}
                 </div>
               )}
 
               {aiGradeError && (
-                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+                <div className="rounded-xl border border-[#ff7878]/35 bg-[#ff7878]/10 px-4 py-3 text-xs text-[#ff9b9b]">
                   {aiGradeError}
                 </div>
               )}
 
               {currentAns.aiGrade && (
-                <div className="space-y-2.5 rounded-xl border border-[#E0A458]/30 bg-[#E0A458]/10 p-4 text-xs text-[#F8F7F4]/85">
+                <div className="space-y-2 rounded-xl border border-[#e0a458]/35 bg-[#e0a458]/[0.08] p-4 text-xs text-[#c9c9cf]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-[#E0A458]">
-                      AI 建议得分：{currentAns.aiGrade.awardedMarks} / {currentQ.marks} 分
+                    <span className="font-mono font-bold text-[#e0a458]">
+                      AI 批改参考：{currentAns.aiGrade.awardedMarks} / {currentQ.marks} 分
                     </span>
                     {currentAns.aiGrade.providerLabel && (
-                      <span className="rounded border border-[#E0A458]/30 bg-[#111113]/70 px-2 py-0.5 font-mono text-[11px] text-[#F8F7F4]/75">
+                      <span className="rounded-lg border border-[#e0a458]/35 bg-[#e0a458]/14 px-2 py-0.5 font-mono text-[11px] text-[#ffd188]">
                         {currentAns.aiGrade.providerLabel}
                         {currentAns.aiGrade.model && currentAns.aiGrade.model !== 'none'
                           ? ` · ${currentAns.aiGrade.model}`
@@ -1982,9 +2045,9 @@ export function QuizWorkspace({
                   </div>
                   <p className="leading-relaxed">{currentAns.aiGrade.feedbackZh}</p>
                   {currentAns.aiGrade.matchedPoints?.length > 0 && (
-                    <div className="space-y-1 border-t border-[#E0A458]/20 pt-2">
-                      <div className="font-semibold text-emerald-300">已命中得分点：</div>
-                      <ul className="list-disc space-y-0.5 pl-4 text-[#F8F7F4]/80">
+                    <div className="space-y-1 border-t border-[#e0a458]/20 pt-2 text-[#7fe0af]">
+                      <div className="font-semibold">✓ 命中要点：</div>
+                      <ul className="list-disc space-y-0.5 pl-4">
                         {currentAns.aiGrade.matchedPoints.map((pt, i) => (
                           <li key={i}>{pt}</li>
                         ))}
@@ -1992,9 +2055,9 @@ export function QuizWorkspace({
                     </div>
                   )}
                   {currentAns.aiGrade.missedPoints?.length > 0 && (
-                    <div className="space-y-1 border-t border-[#E0A458]/20 pt-2">
-                      <div className="font-semibold text-amber-300">未命中 / 遗漏要点：</div>
-                      <ul className="list-disc space-y-0.5 pl-4 text-[#F8F7F4]/75">
+                    <div className="space-y-1 border-t border-[#e0a458]/20 pt-2 text-[#ffd188]">
+                      <div className="font-semibold">✗ 待补充要点：</div>
+                      <ul className="list-disc space-y-0.5 pl-4">
                         {currentAns.aiGrade.missedPoints.map((pt, i) => (
                           <li key={i}>{pt}</li>
                         ))}
@@ -2009,13 +2072,13 @@ export function QuizWorkspace({
           {session.mode === 'practice' &&
             currentQ.type === 'structured' &&
             (currentAns.msRevealed || currentAns.submittedInPractice) && (
-              <div className="mt-6 space-y-4 rounded-xl border border-white/10 bg-[#141416] p-4 sm:p-5">
+              <div className="mt-5 space-y-4 rounded-[14px] border border-white/[0.06] bg-[#141416] p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-sm font-semibold text-[#F8F7F4]">
-                    Official Mark Scheme 官方评分标准
+                  <div className="text-sm font-bold text-[#f5f4f0]">
+                    官方评分标准
                   </div>
-                  <span className="font-mono text-xs text-[#E0A458]">
-                    本题满分 {currentQ.marks} 分
+                  <span className="font-mono text-xs text-[#e0a458]">
+                    满分 {currentQ.marks} 分
                   </span>
                 </div>
 
@@ -2047,9 +2110,9 @@ export function QuizWorkspace({
                   return (
                     <>
                       {pointItems.length > 0 && (
-                        <div className="rounded-lg border border-white/10 bg-[#18181A] p-3.5">
-                          <div className="text-xs font-semibold text-[#F8F7F4]/90">
-                            得分点核对（勾选后按各条实际分值自动累加，2 分及以上得分点可单独选分）：
+                        <div className="rounded-[14px] border border-white/[0.06] bg-[#17171a] p-3.5">
+                          <div className="text-xs font-semibold text-[#f5f4f0]">
+                            得分点核对：
                           </div>
                           <div className="mt-2.5 space-y-2">
                             {pointItems.map((item, idx) => {
@@ -2058,32 +2121,32 @@ export function QuizWorkspace({
                               return (
                                 <div
                                   key={idx}
-                                  className={`rounded-lg border p-2.5 text-xs ${
+                                  className={`rounded-xl border p-2.5 text-xs ${
                                     isOn
-                                      ? 'border-[#E0A458]/50 bg-[#E0A458]/10'
-                                      : 'border-white/10 bg-[#141416]'
+                                      ? 'border-[#e0a458]/55 bg-[#e0a458]/[0.08]'
+                                      : 'border-white/[0.06] bg-white/[0.03]'
                                   }`}
                                 >
-                                  <label className="flex cursor-pointer items-start gap-2.5 text-[#F8F7F4]/85">
+                                  <label className="flex cursor-pointer items-start gap-2.5 text-[#d8d8de]">
                                     <input
                                       type="checkbox"
                                       checked={isOn}
                                       disabled={currentAns.submittedInPractice}
                                       onChange={() => handleToggleMarkPoint(idx)}
-                                      className="mt-0.5 accent-[#E0A458]"
+                                      className="mt-0.5 accent-[#e0a458]"
                                     />
                                     <div className="flex-1 min-w-0 space-y-1">
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         {item.subLabel && (
-                                          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#F8F7F4]/70">
+                                          <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#9e9ea6]">
                                             {item.subLabel}
                                           </span>
                                         )}
                                         <span
                                           className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                                             item.marks >= 2
-                                              ? 'border border-[#E0A458]/45 bg-[#E0A458]/20 text-[#E0A458]'
-                                              : 'bg-emerald-500/15 text-emerald-300'
+                                              ? 'border border-[#e0a458]/45 bg-[#e0a458]/22 text-[#ffd188]'
+                                              : 'bg-[#58c88c]/14 text-[#8fd9b3]'
                                           }`}
                                         >
                                           {ptsGot > 0 && ptsGot < item.marks
@@ -2105,10 +2168,10 @@ export function QuizWorkspace({
                                                 e.preventDefault();
                                                 handleSetPracticePointScore(idx, scVal);
                                               }}
-                                              className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold disabled:opacity-50 ${
+                                              className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold disabled:opacity-50 ${
                                                 ptsGot === scVal
-                                                  ? 'bg-[#E0A458] text-[#111113]'
-                                                  : 'border border-white/15 bg-[#18181A] text-[#F8F7F4]/75 hover:border-[#E0A458]'
+                                                  ? 'bg-[#e0a458] text-[#1a1208]'
+                                                  : 'border border-white/15 bg-[#141416] text-[#c9c9cf] hover:border-[#e0a458]'
                                               }`}
                                             >
                                               {scVal}分
@@ -2130,12 +2193,14 @@ export function QuizWorkspace({
 
                 {currentQ.modelAnswer && (
                   <p className="text-xs font-medium text-[#F8F7F4]/90">
-                    Model Answer: <ChemText text={currentQ.modelAnswer} />
+                    <ChemText text={currentQ.modelAnswer} />
                   </p>
                 )}
-                <p className="text-xs leading-relaxed text-[#F8F7F4]/65">
-                  Examiner Note: <ChemText text={currentQ.explanationEn} />
-                </p>
+                {currentQ.explanationEn && !/^Official CAIE\b/i.test(currentQ.explanationEn.trim()) && (
+                  <p className="text-xs leading-relaxed text-[#F8F7F4]/65">
+                    <ChemText text={currentQ.explanationEn} />
+                  </p>
+                )}
                 {showChinese && currentQ.explanationZh && (
                   <p className="rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-xs leading-relaxed text-[#F8F7F4]/80">
                     中文精析：<ChemText text={currentQ.explanationZh} />
@@ -2143,14 +2208,14 @@ export function QuizWorkspace({
                 )}
 
                 {!currentAns.submittedInPractice ? (
-                  <div className="rounded-xl border border-[#E0A458]/35 bg-[#18181A] p-4">
+                  <div className="rounded-[14px] border border-[#e0a458]/35 bg-[#17171a] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-xs font-semibold text-[#F8F7F4]">
-                        请对照上方 Mark Scheme 自行批改本题得分：
+                      <div className="text-xs font-semibold text-[#f5f4f0]">
+                        自评得分：
                       </div>
-                      <span className="font-mono text-xs text-[#E0A458]">
+                      <span className="font-mono text-xs font-semibold text-[#e0a458]">
                         {currentAns.selfScore !== undefined
-                          ? `已选 ${currentAns.selfScore} / ${currentQ.marks} 分`
+                          ? `${currentAns.selfScore} / ${currentQ.marks} 分`
                           : '尚未选择得分'}
                       </span>
                     </div>
@@ -2164,10 +2229,10 @@ export function QuizWorkspace({
                               key={s}
                               type="button"
                               onClick={() => updateAnswer(currentQ.id, { selfScore: s })}
-                              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                              className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
                                 selected
-                                  ? 'border-[#E0A458] bg-[#E0A458] text-[#111113]'
-                                  : 'border-white/12 bg-[#141416] text-[#F8F7F4]/85 hover:border-[#E0A458] hover:text-[#E0A458]'
+                                  ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208]'
+                                  : 'border-white/12 bg-[#141416] text-[#c9c9cf] hover:border-[#e0a458] hover:text-[#f0c48a]'
                               }`}
                             >
                               {s} 分{s === currentQ.marks ? '（满分）' : s === 0 ? '（全错）' : ''}
@@ -2181,10 +2246,10 @@ export function QuizWorkspace({
                               key={s}
                               type="button"
                               onClick={() => updateAnswer(currentQ.id, { selfScore: s })}
-                              className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold ${
+                              className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold ${
                                 currentAns.selfScore === s
-                                  ? 'border-[#E0A458] bg-[#E0A458] text-[#111113]'
-                                  : 'border-white/12 bg-[#141416] text-[#F8F7F4]/85'
+                                  ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208]'
+                                  : 'border-white/12 bg-[#141416] text-[#c9c9cf]'
                               }`}
                             >
                               {s} 分
@@ -2204,62 +2269,62 @@ export function QuizWorkspace({
                               })
                             }
                             placeholder="输入分数"
-                            className="w-24 rounded-lg border border-white/15 bg-[#111113] px-2.5 py-1.5 font-mono text-xs text-[#F8F7F4]"
+                            className="w-24 rounded-xl border border-white/14 bg-[#101012] px-2.5 py-1.5 font-mono text-xs text-[#f5f4f0]"
                           />
                         </div>
                       )}
                     </div>
 
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2.5 border-t border-white/[0.06] pt-3">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
                       <button
                         type="button"
                         onClick={() => handleConfirmSelfScore()}
                         disabled={currentAns.selfScore === undefined}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-35 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap mp-btn-primary"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {currentAns.selfScore !== undefined
-                          ? `确认自评得分（${currentAns.selfScore} / ${currentQ.marks} 分）并记录`
-                          : '请先点选上方得分'}
+                          ? `提交自评（${currentAns.selfScore} / ${currentQ.marks}）`
+                          : '请先点选得分'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleConfirmSelfScore(currentQ.marks)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#58c88c]/40 bg-[#58c88c]/10 px-3.5 py-2 text-xs font-medium text-[#7fe0af] hover:bg-[#58c88c]/20 whitespace-nowrap"
                       >
-                        全部写对 · 记满分 ({currentQ.marks}分)
+                        记满分 ({currentQ.marks}分)
                       </button>
                       <button
                         type="button"
                         onClick={() => handleConfirmSelfScore(0)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/35 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-300 hover:bg-red-500/20 whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#ff7878]/40 bg-[#ff7878]/10 px-3.5 py-2 text-xs font-medium text-[#ff9b9b] hover:bg-[#ff7878]/20 whitespace-nowrap"
                       >
-                        未做对 · 记 0 分
+                        记 0 分
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div
-                    className={`rounded-xl border p-3.5 ${
+                    className={`rounded-[14px] border p-3.5 ${
                       currentAns.isCorrect
-                        ? 'border-emerald-500/30 bg-emerald-500/10'
-                        : 'border-[#E0A458]/35 bg-[#E0A458]/10'
+                        ? 'border-[#58c88c]/40 bg-[#58c88c]/10'
+                        : 'border-[#e0a458]/35 bg-[#e0a458]/10'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                       <span className="inline-flex items-center gap-1.5">
                         {currentAns.isCorrect ? (
                           <>
-                            <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                            <span className="text-emerald-200">
-                              自评得分 {currentAns.earnedMarks ?? 0} / {currentQ.marks} 分 · 作答达标，已更新掌握记录
+                            <CheckCircle2 className="h-4 w-4 text-[#7fe0af]" />
+                            <span className="text-[#7fe0af]">
+                              已提交自评 {currentAns.earnedMarks ?? 0} / {currentQ.marks} 分 · 作答达标
                             </span>
                           </>
                         ) : (
                           <>
-                            <XCircle className="h-4 w-4 text-[#E0A458]" />
-                            <span className="text-[#E0A458]">
-                              自评得分 {currentAns.earnedMarks ?? 0} / {currentQ.marks} 分 · 需巩固（
+                            <XCircle className="h-4 w-4 text-[#e0a458]" />
+                            <span className="text-[#f0c48a]">
+                              已提交自评 {currentAns.earnedMarks ?? 0} / {currentQ.marks} 分 · 需巩固（
                               {currentQ.chapters
                                 .map((id) => getChapterById(id)?.code ?? `Ch ${id}`)
                                 .join(' / ')}
@@ -2278,29 +2343,33 @@ export function QuizWorkspace({
             currentQ.type === 'mcq' &&
             currentAns.submittedInPractice && (
               <div
-                className={`mt-6 rounded-xl border p-4 ${
+                className={`mt-5 rounded-[14px] border p-4 ${
                   currentAns.isCorrect
-                    ? 'border-emerald-500/30 bg-emerald-500/10'
-                    : 'border-red-500/30 bg-red-500/10'
+                    ? 'border-[#58c88c]/40 bg-[#58c88c]/10'
+                    : 'border-[#ff7878]/35 bg-[#ff7878]/[0.08]'
                 }`}
               >
-                <div className="flex items-center gap-2 text-sm font-semibold">
+                <div className="flex items-center gap-2 text-sm font-bold">
                   {currentAns.isCorrect ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                      <span className="text-emerald-200">作答达标 · 已更新章节掌握记录</span>
+                      <CheckCircle2 className="h-4 w-4 text-[#7fe0af]" />
+                      <span className="text-[#7fe0af]">回答正确</span>
                     </>
                   ) : (
-                    <>
-                      <XCircle className="h-4 w-4 text-red-300" />
-                      <span className="text-red-200">
-                        未达标 · 已自动计入错题频率（
-                        {currentQ.chapters
-                          .map((id) => getChapterById(id)?.code ?? `Ch ${id}`)
-                          .join(' / ')}
-                        ）
+                    <div className="flex flex-wrap items-center gap-2">
+                      <XCircle className="h-4 w-4 text-[#ff9b9b]" />
+                      <span className="text-[#ff9b9b]">
+                        正确答案 {currentQ.correctOption}
                       </span>
-                    </>
+                      {currentQ.chapters.map((id) => (
+                        <span
+                          key={id}
+                          className="rounded-md bg-[#ff7878]/14 px-2 py-0.5 font-mono text-[11px] text-[#ff9b9b]"
+                        >
+                          {getChapterById(id)?.code ?? `Ch ${id}`} +1
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
                 {currentQ.msImageUrls?.map((url, msIdx) => (
@@ -2310,8 +2379,8 @@ export function QuizWorkspace({
                     alt={`${currentQ.paperCode} Q${currentQ.questionNumber} Mark Scheme ${msIdx + 1}`}
                     caption={
                       currentQ.msImageUrls!.length > 1
-                        ? `Official Mark Scheme 原卷评分标准截图（${msIdx + 1}/${currentQ.msImageUrls!.length}）`
-                        : 'Official Mark Scheme 原卷评分标准截图'
+                        ? `Official Mark Scheme (${msIdx + 1}/${currentQ.msImageUrls!.length})`
+                        : 'Official Mark Scheme'
                     }
                   />
                 ))}
@@ -2319,17 +2388,19 @@ export function QuizWorkspace({
                   <ClippedQuestionImage
                     imageId={currentQ.msImageId}
                     alt={`${currentQ.paperCode} Mark Scheme`}
-                    caption="Official Mark Scheme 原卷评分标准截图"
+                    caption="Official Mark Scheme"
                   />
                 )}
                 {currentQ.modelAnswer && (
                   <p className="mt-2 text-xs font-medium text-[#F8F7F4]/90">
-                    Model Answer: <ChemText text={currentQ.modelAnswer} />
+                    <ChemText text={currentQ.modelAnswer} />
                   </p>
                 )}
-                <p className="mt-2 text-xs leading-relaxed text-[#F8F7F4]/75">
-                  Examiner Note: <ChemText text={currentQ.explanationEn} />
-                </p>
+                {currentQ.explanationEn && !/^Official CAIE\b/i.test(currentQ.explanationEn.trim()) && (
+                  <p className="mt-2 text-xs leading-relaxed text-[#F8F7F4]/75">
+                    <ChemText text={currentQ.explanationEn} />
+                  </p>
+                )}
                 {showChinese && currentQ.explanationZh && (
                   <p className="mt-1.5 rounded-lg border border-white/10 bg-[#141416] px-3 py-2 text-xs leading-relaxed text-[#F8F7F4]/80">
                     中文精析：<ChemText text={currentQ.explanationZh} />
@@ -2338,11 +2409,11 @@ export function QuizWorkspace({
               </div>
             )}
 
-          <div className="mt-8 flex items-center justify-between border-t border-white/[0.06] pt-4">
+          <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-4">
             <button
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
               disabled={currentIndex === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#141416] px-3.5 py-2 text-xs font-medium text-[#F8F7F4]/80 hover:border-white/30 disabled:opacity-35"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs mp-btn-ghost"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               上一题
@@ -2356,28 +2427,46 @@ export function QuizWorkspace({
                     ? handleSubmitMock()
                     : onExit()
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#111113] hover:bg-[#EBB66E]"
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs mp-btn-primary"
             >
               {currentIndex < questions.length - 1
                 ? '下一题'
                 : session.mode === 'mock'
                   ? '完成并交卷'
-                  : '完成本组练习'}
+                  : '完成'}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        <aside className="rounded-xl border border-white/10 bg-[#18181A] p-5 lg:col-span-3">
-          <div className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#F8F7F4]/75">
-            答题进度导航
+        <aside className="mp-card p-5 lg:col-span-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-bold text-[#f5f4f0]">答题卡</span>
+            <span className="font-mono text-xs text-[#8a8a8f] tabular-nums">
+              {questions.length} 题
+            </span>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-[#8a8a8f]">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#58c88c]" />
+              答对
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#ff7878]" />
+              答错
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-[#e0a458]" />
+              当前/已答
+            </span>
           </div>
 
           {hasBothSections ? (
-            <div className="mt-3 space-y-4">
+            <div className="mt-3.5 space-y-4">
               <div>
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#F8F7F4]/55">
-                  <span>SECTION A · 选择题</span>
+                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#8a8a8f]">
+                  <span>SECTION A · 选择</span>
                   <span>
                     {mcqEntries.length} 题 · {mcqEntries.reduce((s, e) => s + e.q.marks, 0)}m
                   </span>
@@ -2389,16 +2478,16 @@ export function QuizWorkspace({
                     const isFlagged = flagged[q.id];
                     const hasAnswer = Boolean(ans?.selectedOption || ans?.submittedInPractice);
 
-                    let cellStyle = 'border-white/12 bg-[#141416] text-[#F8F7F4]/75';
+                    let cellStyle = 'border-white/[0.08] bg-[#232327] text-[#d8d8de]';
                     if (session.mode === 'practice' && ans?.submittedInPractice) {
                       cellStyle = ans.isCorrect
-                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                        : 'border-red-500/40 bg-red-500/15 text-red-300';
+                        ? 'border-[#58c88c]/55 bg-[#58c88c]/16 text-[#7fe0af]'
+                        : 'border-[#ff7878]/55 bg-[#ff7878]/14 text-[#ff9b9b]';
                     } else if (hasAnswer) {
-                      cellStyle = 'border-[#E0A458]/40 bg-[#E0A458]/15 text-[#E0A458]';
+                      cellStyle = 'border-[#e0a458]/45 bg-[#e0a458]/10 text-[#f0c48a]';
                     }
                     if (isCurrent) {
-                      cellStyle += ' ring-2 ring-[#E0A458] ring-offset-2 ring-offset-[#18181A]';
+                      cellStyle += ' border-[#e0a458] ring-2 ring-[#e0a458]/35';
                     }
 
                     return (
@@ -2410,7 +2499,7 @@ export function QuizWorkspace({
                       >
                         {idx + 1}
                         {isFlagged && (
-                          <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#E0A458]" />
+                          <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#e0a458]" />
                         )}
                       </button>
                     );
@@ -2419,8 +2508,8 @@ export function QuizWorkspace({
               </div>
 
               <div className="border-t border-white/[0.06] pt-3">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#E0A458]/80">
-                  <span>SECTION B · 简答小问</span>
+                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#e0a458]">
+                  <span>SECTION B · 简答</span>
                   <span>
                     {structuredEntries.length} 问 ·{' '}
                     {structuredEntries.reduce((s, e) => s + e.q.marks, 0)}m
@@ -2435,16 +2524,16 @@ export function QuizWorkspace({
                       ans?.writtenText?.trim() || ans?.msRevealed || ans?.submittedInPractice
                     );
 
-                    let cellStyle = 'border-white/12 bg-[#141416] text-[#F8F7F4]/75';
+                    let cellStyle = 'border-white/[0.08] bg-[#232327] text-[#d8d8de]';
                     if (session.mode === 'practice' && ans?.submittedInPractice) {
                       cellStyle = ans.isCorrect
-                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                        : 'border-red-500/40 bg-red-500/15 text-red-300';
+                        ? 'border-[#58c88c]/55 bg-[#58c88c]/16 text-[#7fe0af]'
+                        : 'border-[#ff7878]/55 bg-[#ff7878]/14 text-[#ff9b9b]';
                     } else if (hasAnswer) {
-                      cellStyle = 'border-[#E0A458]/40 bg-[#E0A458]/15 text-[#E0A458]';
+                      cellStyle = 'border-[#e0a458]/45 bg-[#e0a458]/10 text-[#f0c48a]';
                     }
                     if (isCurrent) {
-                      cellStyle += ' ring-2 ring-[#E0A458] ring-offset-2 ring-offset-[#18181A]';
+                      cellStyle += ' border-[#e0a458] ring-2 ring-[#e0a458]/35';
                     }
 
                     return (
@@ -2457,7 +2546,7 @@ export function QuizWorkspace({
                         <span>{idx + 1}</span>
                         <span className="text-[9px] opacity-70">{q.marks}m</span>
                         {isFlagged && (
-                          <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#E0A458]" />
+                          <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#e0a458]" />
                         )}
                       </button>
                     );
@@ -2466,7 +2555,7 @@ export function QuizWorkspace({
               </div>
             </div>
           ) : (
-            <div className="mt-3 grid grid-cols-5 gap-2">
+            <div className="mt-3.5 grid grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const ans = answers[q.id];
                 const isCurrent = idx === currentIndex;
@@ -2478,16 +2567,16 @@ export function QuizWorkspace({
                     ans?.submittedInPractice
                 );
 
-                let cellStyle = 'border-white/12 bg-[#141416] text-[#F8F7F4]/75';
+                let cellStyle = 'border-white/[0.08] bg-[#232327] text-[#d8d8de]';
                 if (session.mode === 'practice' && ans?.submittedInPractice) {
                   cellStyle = ans.isCorrect
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                    : 'border-red-500/40 bg-red-500/15 text-red-300';
+                    ? 'border-[#58c88c]/55 bg-[#58c88c]/16 text-[#7fe0af]'
+                    : 'border-[#ff7878]/55 bg-[#ff7878]/14 text-[#ff9b9b]';
                 } else if (hasAnswer) {
-                  cellStyle = 'border-[#E0A458]/40 bg-[#E0A458]/15 text-[#E0A458]';
+                  cellStyle = 'border-[#e0a458]/45 bg-[#e0a458]/10 text-[#f0c48a]';
                 }
                 if (isCurrent) {
-                  cellStyle += ' ring-2 ring-[#E0A458] ring-offset-2 ring-offset-[#18181A]';
+                  cellStyle += ' border-[#e0a458] ring-2 ring-[#e0a458]/35';
                 }
 
                 return (
@@ -2504,7 +2593,7 @@ export function QuizWorkspace({
                       <span className="text-[9px] opacity-70">{q.marks}m</span>
                     )}
                     {isFlagged && (
-                      <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#E0A458]" />
+                      <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#e0a458]" />
                     )}
                   </button>
                 );
@@ -2512,15 +2601,9 @@ export function QuizWorkspace({
             </div>
           )}
 
-          <div className="mt-4 space-y-1.5 border-t border-white/[0.06] pt-3 text-xs text-[#F8F7F4]/55">
-            <div className="font-mono tabular-nums">
-              共 {questions.length} 题 · 总分 {questions.reduce((a, b) => a + b.marks, 0)} 分
-            </div>
-            {session.mode === 'practice' ? (
-              <div>已按「基础前置 → 标准真题 → 拔高后置」阶梯排序</div>
-            ) : (
-              <div>所有简答题均按独立小问呈现，支持点击放大审图</div>
-            )}
+          <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 font-mono text-xs text-[#8a8a8f] tabular-nums">
+            <span>{questions.length} 题</span>
+            <span>{questions.reduce((a, b) => a + b.marks, 0)} 分</span>
           </div>
         </aside>
       </div>
@@ -2591,22 +2674,21 @@ export function QuizWorkspace({
 
       {reportModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setReportModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-white/15 bg-[#18181B] p-5 space-y-4"
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1a1d] p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#F8F7F4]">
-                反馈题目或截图问题 · {currentQ.paperCode} Q{currentQ.questionNumber}
-                {currentQ.subPart ?? ''}
+              <h3 className="text-sm font-bold text-[#f5f4f0]">
+                反馈题目问题 · {currentTitle.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setReportModalOpen(false)}
-                className="rounded-lg p-1 text-[#F8F7F4]/60 hover:text-[#F8F7F4]"
+                className="rounded-lg p-1 text-[#8a8a8f] hover:text-[#f5f4f0]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2623,10 +2705,10 @@ export function QuizWorkspace({
                         active ? prev.filter((x) => x !== r) : [...prev, r]
                       )
                     }
-                    className={`rounded-lg border px-2.5 py-1 text-xs ${
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                       active
-                        ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                        : 'border-white/10 bg-[#141416] text-[#F8F7F4]/70'
+                        ? 'border-[#e0a458] bg-[#e0a458] font-semibold text-[#1a1208]'
+                        : 'border-white/10 bg-[#232327] text-[#c9c9d0]'
                     }`}
                   >
                     {r}
@@ -2638,23 +2720,23 @@ export function QuizWorkspace({
               rows={3}
               value={reportDetail}
               onChange={(e) => setReportDetail(e.target.value)}
-              placeholder="补充说明（选填）..."
-              className="w-full rounded-xl border border-white/10 bg-[#141416] p-3 text-xs text-[#F8F7F4] outline-none focus:border-[#E0A458]"
+              placeholder="可选：一句话说明哪里不对（如有）"
+              className="w-full rounded-xl border border-white/14 bg-[#101012] p-3 text-xs text-[#f8f7f4] outline-none focus:border-[#e0a458]"
             />
-            {reportMsg && <p className="text-xs text-[#E0A458]">{reportMsg}</p>}
+            {reportMsg && <p className="text-xs text-[#f0c48a]">{reportMsg}</p>}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setReportModalOpen(false)}
-                className="rounded-xl border border-white/10 px-3 py-1.5 text-xs text-[#F8F7F4]/70"
+                className="rounded-xl border border-white/10 bg-[#232327] px-4 py-1.5 text-xs text-[#c9c9d0]"
               >
-                关闭
+                取消
               </button>
               <button
                 type="button"
                 disabled={reportSubmitting}
                 onClick={handleSubmitQuestionReport}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E0A458] px-4 py-1.5 text-xs font-semibold text-[#111113] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs mp-btn-primary"
               >
                 {reportSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 提交反馈

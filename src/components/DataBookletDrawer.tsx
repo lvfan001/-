@@ -76,32 +76,27 @@ export function DataBookletDrawer({ isOpen, onClose }: DataBookletDrawerProps) {
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-4xl flex-col border-l border-white/15 bg-[#141416] text-[#F8F7F4] shadow-2xl"
+        className="flex h-full w-full max-w-4xl flex-col border-l border-white/[0.08] bg-[#101012] text-[#f5f4f0] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="h-4 w-4 text-[#E0A458]" />
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#E0A458]">
-                CAIE 9701 DATA BOOKLET
-              </div>
-              <h2 className="text-sm font-semibold text-[#F8F7F4]">
-                考纲高频速查手册（周期表 / IR / NMR / 电极电势）
-              </h2>
-            </div>
+            <BookOpen className="h-4 w-4 text-[#e0a458]" />
+            <h2 className="text-sm font-bold text-[#f5f4f0]">
+              考纲速查手册
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#18181A] px-2.5 py-1.5 text-xs text-[#F8F7F4]/80 hover:border-[#E0A458] hover:text-[#E0A458]"
+            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#17171a] px-3 py-1.5 text-xs text-[#c9c9cf] hover:border-[#e0a458] hover:text-[#f0c48a]"
           >
             <X className="h-3.5 w-3.5" />
             关闭
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#111113] px-5 py-2.5">
+        <div className="flex flex-wrap gap-2 border-b border-white/[0.06] bg-[#121215] px-5 py-2.5">
           {(
             [
               { id: 'periodic', label: '周期表 & Ar' },
@@ -114,10 +109,10 @@ export function DataBookletDrawer({ isOpen, onClose }: DataBookletDrawerProps) {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
                 tab === item.id
-                  ? 'bg-[#E0A458] font-semibold text-[#111113]'
-                  : 'border border-white/10 bg-[#18181A] text-[#F8F7F4]/70 hover:text-[#F8F7F4]'
+                  ? 'bg-[#e0a458] font-bold text-[#1a1208]'
+                  : 'border border-white/[0.08] bg-[#1a1a1d] text-[#a8a8ae] hover:text-[#f5f4f0]'
               }`}
             >
               {item.label}
@@ -273,17 +268,11 @@ export function DataBookletDrawer({ isOpen, onClose }: DataBookletDrawerProps) {
                   </div>
                 </div>
               </div>
-              <p className="font-mono text-[11px] text-[#F8F7F4]/45">
-                注：CAIE 9701 计算题相对原子质量统一采用官方 1 位小数标准（如 Cl = 35.5，Cu = 63.5，Fe = 55.8）。
-              </p>
             </div>
           )}
 
           {tab === 'ir' && (
             <div className="space-y-3">
-              <p className="text-xs text-[#F8F7F4]/60">
-                Characteristic infrared absorption frequencies (CAIE 9701 Syllabus)：
-              </p>
               <div className="overflow-hidden rounded-xl border border-white/10 bg-[#18181A]">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-white/10 bg-[#111113] font-mono text-[11px] text-[#F8F7F4]/55">
@@ -375,9 +364,10 @@ export function DataBookletDrawer({ isOpen, onClose }: DataBookletDrawerProps) {
 
           {tab === 'electrode' && (
             <div className="space-y-3">
-              <p className="text-xs text-[#F8F7F4]/60">
-                高频标准电极电势 E° (298 K, 1 mol dm⁻³)，越靠下氧化性越强（更容易发生还原反应）：
-              </p>
+              <div className="flex items-center justify-between text-xs text-[#8a8a92]">
+                <span>298 K · 1 mol dm⁻³</span>
+                <span className="font-mono text-[#e0a458]">↑ 还原性 / ↓ 氧化性增强</span>
+              </div>
               <div className="overflow-hidden rounded-xl border border-white/10 bg-[#18181A]">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-white/10 bg-[#111113] font-mono text-[11px] text-[#F8F7F4]/55">

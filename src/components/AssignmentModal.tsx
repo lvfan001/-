@@ -168,46 +168,40 @@ export function AssignmentModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#18181A] text-[#F8F7F4] shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1a1a1d] text-[#f5f4f0] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
           <div className="flex items-center gap-2">
-            <Share2 className="h-4 w-4 text-[#E0A458]" />
-            <h2 className="text-sm font-semibold">师生作业口令 · 一键分发与直达练习</h2>
+            <Share2 className="h-4 w-4 text-[#e0a458]" />
+            <h2 className="text-sm font-bold">作业码</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/10 p-1.5 text-[#F8F7F4]/60 hover:text-[#F8F7F4]"
+            className="rounded-lg border border-white/10 p-1.5 text-[#8a8a8f] hover:text-[#f5f4f0]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex border-b border-white/10 bg-[#141416] px-5 pt-2">
-          <button
-            type="button"
-            onClick={() => setTab('student')}
-            className={`border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
-              tab === 'student'
-                ? 'border-[#E0A458] text-[#E0A458]'
-                : 'border-transparent text-[#F8F7F4]/55 hover:text-[#F8F7F4]'
-            }`}
-          >
-            学生：输入作业码开始
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('teacher')}
-            className={`border-b-2 px-4 py-2 text-xs font-semibold transition-colors ${
-              tab === 'teacher'
-                ? 'border-[#E0A458] text-[#E0A458]'
-                : 'border-transparent text-[#F8F7F4]/55 hover:text-[#F8F7F4]'
-            }`}
-          >
-            教师：生成作业码发群
-          </button>
+        <div className="border-b border-white/[0.06] px-5 py-3">
+          <div className="mp-tabs">
+            <button
+              type="button"
+              onClick={() => setTab('student')}
+              className={`mp-tab ${tab === 'student' ? 'mp-tab-on' : ''}`}
+            >
+              输入作业码
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('teacher')}
+              className={`mp-tab ${tab === 'teacher' ? 'mp-tab-on' : ''}`}
+            >
+              离线口令
+            </button>
+          </div>
         </div>
 
         <div className="space-y-4 p-5">
@@ -215,7 +209,7 @@ export function AssignmentModal({
             <>
               <div>
                 <label className="block text-xs font-medium text-[#F8F7F4]/75">
-                  粘贴老师发的云端作业短码（`HW-XXXXXX`）或离线口令（`CHEM9701-...`）：
+                  作业码 / 口令
                 </label>
                 <textarea
                   rows={3}
@@ -224,7 +218,7 @@ export function AssignmentModal({
                     setInputCode(e.target.value);
                     setCloudError(null);
                   }}
-                  placeholder="直接输入 HW-XXXXXX 或整段粘贴群里的作业消息即可自动识别..."
+                  placeholder="HW-XXXXXX 或 CHEM9701-..."
                   className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#111113] p-3 font-mono text-xs text-[#F8F7F4] placeholder:text-[#F8F7F4]/35 focus:border-[#E0A458] focus:outline-none"
                 />
               </div>
@@ -256,12 +250,9 @@ export function AssignmentModal({
                 </div>
               ) : cloudShortCode && onStartHomeworkSession ? (
                 <div className="rounded-xl border border-[#E0A458]/40 bg-[#E0A458]/10 p-4 space-y-2">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#E0A458]">
-                    已识别云端作业短码：{cloudShortCode}
+                  <div className="font-mono text-xs font-semibold text-[#E0A458]">
+                    {cloudShortCode}
                   </div>
-                  <p className="text-xs text-[#F8F7F4]/80">
-                    点击下方按钮拉取题目，作答与手写稿将自动回传给老师批改。
-                  </p>
                   {cloudError && <p className="text-xs text-[#EF6461]">{cloudError}</p>}
                   <button
                     type="button"
@@ -298,10 +289,10 @@ export function AssignmentModal({
                     type="button"
                     disabled={item.id === 'question-ids' && topMistakes.length === 0}
                     onClick={() => setKind(item.id)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors disabled:opacity-35 ${
+                    className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors disabled:opacity-35 ${
                       kind === item.id
-                        ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                        : 'border-white/10 bg-[#141416] text-[#F8F7F4]/70 hover:text-[#F8F7F4]'
+                        ? 'border-[#e0a458] bg-[#e0a458] font-bold text-[#1a1208]'
+                        : 'border-white/[0.08] bg-[#141416] text-[#a8a8ae] hover:text-[#f5f4f0]'
                     }`}
                   >
                     {item.label}

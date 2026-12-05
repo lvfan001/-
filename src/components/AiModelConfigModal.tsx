@@ -489,13 +489,13 @@ export function AiModelConfigModal({
       </div>
 
       {/* 同步至微信小程序自动批改 */}
-      <div className="rounded-xl border border-[#52B788]/30 bg-[#52B788]/10 p-4 space-y-2.5">
+      <div className="rounded-[14px] border border-[#58c88c]/35 bg-[#58c88c]/10 p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-[#52B788]">
+            <div className="text-xs font-semibold text-[#7fe0af]">
               同步至微信小程序「自动批改服务」
             </div>
-            <p className="mt-0.5 text-[11px] text-[#F8F7F4]/70">
+            <p className="mt-0.5 text-[11px] text-[#c9c9cf]">
               生成同步码后，在小程序「我的 → 自动批改服务」或「教师工作台 → 同步网页批改配置」粘贴即可。
             </p>
           </div>
@@ -503,7 +503,7 @@ export function AiModelConfigModal({
             <select
               value={syncScope}
               onChange={(e) => setSyncScope(e.target.value as 'student' | 'teacher')}
-              className="rounded-lg border border-white/15 bg-[#141416] px-2.5 py-1.5 text-xs text-[#F8F7F4]"
+              className="rounded-xl border border-white/15 bg-[#141416] px-2.5 py-1.5 text-xs text-[#f5f4f0]"
             >
               <option value="student">学生个人配置</option>
               <option value="teacher">教师工作台配置</option>
@@ -511,7 +511,7 @@ export function AiModelConfigModal({
             <button
               type="button"
               onClick={handleGenerateSyncCode}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#52B788] px-3 py-1.5 text-xs font-semibold text-[#111113] hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#58c88c] px-3 py-1.5 text-xs font-bold text-[#0b1811] hover:opacity-90"
             >
               <Copy className="h-3.5 w-3.5" />
               生成并复制小程序同步码
@@ -524,7 +524,7 @@ export function AiModelConfigModal({
             rows={2}
             value={syncCodePreview}
             onClick={(e) => (e.target as HTMLTextAreaElement).select()}
-            className="w-full rounded-lg border border-[#52B788]/35 bg-[#111113] p-2 font-mono text-[11px] text-[#7fe0af]"
+            className="w-full rounded-xl border border-[#58c88c]/35 bg-[#101012] p-2 font-mono text-[11px] text-[#7fe0af]"
           />
         )}
       </div>
@@ -533,7 +533,7 @@ export function AiModelConfigModal({
         <button
           type="button"
           onClick={handleClear}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs text-red-300 hover:bg-red-500/15"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#ff7878]/35 bg-[#ff7878]/10 px-3.5 py-2 text-xs text-[#ff9b9b] hover:bg-[#ff7878]/15"
         >
           <Trash2 className="h-3.5 w-3.5" />
           清除配置
@@ -543,7 +543,7 @@ export function AiModelConfigModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 bg-[#18181A] px-4 py-2 text-xs text-[#F8F7F4]/80"
+              className="rounded-xl border border-white/12 bg-[#17171a] px-4 py-2 text-xs text-[#c9c9cf]"
             >
               关闭
             </button>
@@ -552,7 +552,7 @@ export function AiModelConfigModal({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-bold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs mp-btn-primary"
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {authToken
@@ -568,9 +568,9 @@ export function AiModelConfigModal({
 
   if (mode === 'inline') {
     return (
-      <div className="rounded-xl border border-white/10 bg-[#18181A] p-6">
-        <h2 className="text-base font-semibold text-[#F8F7F4]">配置批改模型</h2>
-        <p className="mt-1 mb-4 text-xs text-[#F8F7F4]/60">
+      <div className="mp-card p-6">
+        <h2 className="text-base font-bold text-[#f5f4f0]">配置批改模型</h2>
+        <p className="mt-1 mb-4 text-xs text-[#8a8a8f]">
           纯文字作答调用语言模型，手写照片/黑板图调用视觉模型。
         </p>
         {content}
@@ -584,20 +584,20 @@ export function AiModelConfigModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-white/15 bg-[#18181A] p-6 text-[#F8F7F4] shadow-2xl"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#17171a] p-6 text-[#f5f4f0] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
           <div>
-            <h2 className="text-base font-semibold">配置批改模型</h2>
-            <p className="mt-0.5 text-xs text-[#F8F7F4]/55">
+            <h2 className="text-base font-bold">配置批改模型</h2>
+            <p className="mt-0.5 text-xs text-[#8a8a8f]">
               配置语言模型（文字）与视觉模型（手写图），可一键生成同步码给小程序
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/12 p-1.5 text-[#F8F7F4]/70 hover:text-[#F8F7F4]"
+            className="rounded-lg border border-white/10 p-1.5 text-[#8a8a8f] hover:text-[#f5f4f0]"
           >
             <X className="h-4 w-4" />
           </button>

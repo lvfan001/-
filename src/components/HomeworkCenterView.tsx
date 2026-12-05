@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ActiveQuizSession, Question } from '../types/chemistry.ts';
 import { decodeAssignmentCode, type AssignmentPayload } from '../utils/studyTools.ts';
+import { formatQuestionTitle } from '../utils/paper.ts';
 import { AiModelConfigModal } from './AiModelConfigModal.tsx';
 
 interface HomeworkCenterViewProps {
@@ -167,65 +168,60 @@ export function HomeworkCenterView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E0A458]">
-            CLOUD HOMEWORK · HW-XXXXXX &amp; TEACHER FEEDBACK
-          </p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F7F4]">
-            作业中心 · 输入作业码与查看批改结果
+      <div className="flex flex-col justify-between gap-3 border-b border-white/[0.06] pb-4 sm:flex-row sm:items-center">
+        <div className="space-y-2">
+          <h1 className="text-xl font-bold tracking-tight text-[#f5f4f0] sm:text-2xl">
+            作业中心
           </h1>
-          <p className="mt-1 text-sm text-[#F8F7F4]/60">
-            支持老师的云端作业短码（HW-XXXXXX，交卷自动提交批改）与离线口令（CHEM9701-...）。
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="rounded-md border border-[#e0a458]/30 bg-[#e0a458]/10 px-2 py-0.5 font-mono text-[#f0c48a]">
+              1 输入 HW- / CHEM9701-
+            </span>
+            <span className="text-[#5c5c64]">→</span>
+            <span className="rounded-md border border-white/[0.08] bg-[#141416] px-2 py-0.5 text-[#c9c9cf]">
+              2 作答提交
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setAiModalOpen(true)}
-            className="rounded-lg border border-[#E0A458]/40 bg-[#E0A458]/10 px-3 py-1.5 text-xs font-medium text-[#E0A458] hover:bg-[#E0A458]/20"
+            className="px-3 py-1.5 text-xs font-medium hover:bg-[#e0a458]/20 whitespace-nowrap mp-pill"
           >
             模型配置 / 同步小程序
           </button>
-          <div className="inline-flex rounded-lg border border-white/12 bg-[#141416] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('code');
-              setDetail(null);
-            }}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              tab === 'code'
-                ? 'bg-[#E0A458] text-[#111113]'
-                : 'text-[#F8F7F4]/70 hover:text-[#F8F7F4]'
-            }`}
-          >
-            输入作业码
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('history');
-              setDetail(null);
-            }}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              tab === 'history'
-                ? 'bg-[#E0A458] text-[#111113]'
-                : 'text-[#F8F7F4]/70 hover:text-[#F8F7F4]'
-            }`}
-          >
-            我的作业与批改
-          </button>
+          <div className="mp-tabs">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('code');
+                setDetail(null);
+              }}
+              className={`mp-tab ${tab === 'code' ? 'mp-tab-on' : ''}`}
+            >
+              输入作业码
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('history');
+                setDetail(null);
+              }}
+              className={`mp-tab ${tab === 'history' ? 'mp-tab-on' : ''}`}
+            >
+              我的作业
+            </button>
           </div>
         </div>
       </div>
 
       {tab === 'code' ? (
-        <div className="rounded-xl border border-white/10 bg-[#18181A] p-6 space-y-4">
+        <div className="mp-card space-y-4 p-5 sm:p-6">
           <div>
-            <label className="block text-xs font-medium text-[#F8F7F4]/75">
-              粘贴老师发的 HW-XXXXXX 云端作业短码，或 CHEM9701-... 离线口令：
+            <label className="block text-xs font-medium text-[#a8a8ae]">
+              输入云端作业码（HW-XXXXXX）或离线口令（CHEM9701-...）
             </label>
             <textarea
               rows={3}
@@ -234,41 +230,41 @@ export function HomeworkCenterView({
                 setInputCode(e.target.value);
                 setCodeError(null);
               }}
-              placeholder="例如：HW-AB3K9P 或整段微信群作业消息"
-              className="mt-2 w-full rounded-lg border border-white/15 bg-[#111113] p-3 font-mono text-xs text-[#F8F7F4] placeholder:text-[#F8F7F4]/35 focus:border-[#E0A458] focus:outline-none"
+              placeholder="HW-XXXXXX 或 CHEM9701-..."
+              className="mt-2 w-full rounded-xl border border-white/10 bg-[#141416] p-3 font-mono text-xs text-[#f8f7f4] placeholder:text-[#7f7f88] focus:border-[#e0a458] focus:outline-none"
             />
           </div>
 
           {detectedShortCode && (
-            <div className="rounded-xl border border-[#E0A458]/40 bg-[#E0A458]/10 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="mp-banner flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <div className="font-mono text-xs font-bold text-[#E0A458]">
-                  已识别云端作业：{detectedShortCode}
+                <div className="inline-flex items-center rounded-md bg-[#e0a458] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1a1208]">
+                  已识别 {detectedShortCode}
                 </div>
-                <div className="mt-1 text-xs text-[#F8F7F4]/70">
-                  支持手写黑板/拍照作答，交卷后自动提交给布置作业的老师批改。
+                <div className="mt-1.5 text-xs text-[#c9c9cf]">
+                  支持手写板或拍照作答，交卷后自动提交给老师批改。
                 </div>
               </div>
               <button
                 type="button"
                 disabled={loadingCode}
                 onClick={() => launchShortCode(detectedShortCode)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-bold text-[#111113] hover:bg-[#EBB66E] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs mp-btn-primary"
               >
                 {loadingCode ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-                开始云端作业
+                开始作业
               </button>
             </div>
           )}
 
           {detectedOffline && (
-            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#58c88c]/40 bg-[#58c88c]/10 p-4">
               <div>
-                <div className="font-mono text-xs font-bold text-emerald-300">
+                <div className="font-mono text-xs font-bold text-[#7fe0af]">
                   已识别离线作业：{detectedOffline.title}
                 </div>
                 {detectedOffline.teacherNote && (
-                  <div className="mt-1 text-xs text-[#F8F7F4]/70">
+                  <div className="mt-1 text-xs text-[#c9c9cf]">
                     老师说明：{detectedOffline.teacherNote}
                   </div>
                 )}
@@ -276,7 +272,7 @@ export function HomeworkCenterView({
               <button
                 type="button"
                 onClick={() => onLaunchOfflineAssignment(detectedOffline)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-[#111113]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#58c88c] px-4 py-2 text-xs font-bold text-[#0b1811]"
               >
                 <Play className="h-3.5 w-3.5" />
                 立即开始
@@ -285,20 +281,20 @@ export function HomeworkCenterView({
           )}
 
           {codeError && (
-            <div className="rounded-lg border border-red-500/35 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+            <div className="rounded-xl border border-[#ff7878]/35 bg-[#ff7878]/10 px-4 py-2.5 text-xs text-[#ff9b9b]">
               {codeError}
             </div>
           )}
         </div>
       ) : !authToken ? (
-        <div className="rounded-xl border border-white/10 bg-[#18181A] p-8 text-center space-y-3">
-          <p className="text-sm text-[#F8F7F4]/70">请先登录后查看你提交过的云端作业与老师批改评语。</p>
+        <div className="mp-card space-y-3 p-8 text-center">
+          <p className="text-sm text-[#a8a8ae]">请先登录后查看你提交过的云端作业与老师批改评语。</p>
           <button
             type="button"
             onClick={onRequireLogin}
-            className="rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-bold text-[#111113]"
+            className="px-5 py-2 text-xs mp-btn-primary"
           >
-            登录 / 注册账号
+            微信登录 / 同步账号
           </button>
         </div>
       ) : detail ? (
@@ -307,84 +303,90 @@ export function HomeworkCenterView({
             <button
               type="button"
               onClick={() => setDetail(null)}
-              className="text-xs font-medium text-[#E0A458] hover:underline"
+              className="text-xs font-semibold text-[#e0a458] hover:underline"
             >
-              ← 返回我的作业列表
+              ← 返回我的作业
             </button>
             <button
               type="button"
               onClick={() => launchShortCode(detail.shortCode)}
-              className="rounded-lg border border-white/15 bg-[#18181A] px-3 py-1.5 text-xs text-[#F8F7F4]/80 hover:border-[#E0A458]"
+              className="px-3 py-1.5 text-xs font-medium mp-btn-ghost"
             >
-              重新作答
+              重新进入作答
             </button>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#18181A] p-5 space-y-2">
+          <div className="mp-card space-y-2 border-[#e0a458]/35 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[#F8F7F4]">{detail.assignmentTitle}</h2>
-              <span className="font-mono text-sm font-bold text-[#E0A458]">
+              <h2 className="text-base font-bold text-[#f5f4f0]">{detail.assignmentTitle}</h2>
+              <span className="font-mono text-sm font-bold text-[#7fe0af]">
                 {detail.earnedMarks} / {detail.totalMarks} ({detail.percentage}% · {detail.estimatedGrade})
               </span>
             </div>
-            <div className="text-xs text-[#F8F7F4]/60">
+            <div className="text-xs text-[#a8a8ae]">
               布置老师：{detail.teacherName} · {detail.teacherReviewed ? '老师已批改' : '待老师批改'}
             </div>
             {detail.teacherComment && (
-              <div className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+              <div className="mt-2 rounded-xl bg-[#58c88c]/10 p-3 text-xs text-[#7fe0af]">
                 老师总评语：{detail.teacherComment}
               </div>
             )}
           </div>
 
           <div className="space-y-3">
-            {detail.answers.map((a, idx) => (
-              <div key={a.id} className="rounded-xl border border-white/10 bg-[#18181A] p-4 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#E0A458]">
-                    Q{idx + 1} · {a.paperCode} Q{a.questionNumber}
-                    {a.subPart ?? ''} [{a.marks} 分]
-                  </span>
-                  {a.type === 'mcq' ? (
-                    <span className={`text-xs font-semibold ${a.correct ? 'text-emerald-300' : 'text-red-300'}`}>
-                      {a.correct ? '正确' : `错误 · 选 ${a.choice || '空'} / 答案 ${a.correctOption ?? '—'}`}
-                    </span>
-                  ) : (
-                    <span className="font-mono text-xs font-semibold text-[#E0A458]">
-                      得分：{(a.teacherScore ?? a.awardedMarks) ?? '待评分'} / {a.marks}
-                    </span>
+            {detail.answers.map((a, idx) => {
+              const qt = formatQuestionTitle(a.paperCode, a.questionNumber, a.subPart);
+              return (
+                <div key={a.id} className="mp-card space-y-2 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-[#e0a458] px-2 py-0.5 font-mono text-[11px] font-bold text-[#1a1208]">
+                        Q{idx + 1} · {qt.title}
+                      </span>
+                      {qt.yearTag && <span className="mp-year-pill">{qt.yearTag}</span>}
+                      <span className="text-xs text-[#8a8a8f]">[{a.marks} 分]</span>
+                    </div>
+                    {a.type === 'mcq' ? (
+                      <span className={`text-xs font-semibold ${a.correct ? 'text-[#7fe0af]' : 'text-[#ff9b9b]'}`}>
+                        {a.correct ? '对' : `错 · 选 ${a.choice || '空'} / 答案 ${a.correctOption ?? '—'}`}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-xs font-semibold text-[#e0a458]">
+                        得分：{(a.teacherScore ?? a.awardedMarks) ?? '待评分'} / {a.marks}
+                      </span>
+                    )}
+                  </div>
+                  {a.text && <div className="text-xs text-[#c9c9cf]">我的文字作答：{a.text}</div>}
+                  {a.photoUrl && (
+                    <img
+                      src={a.photoUrl}
+                      alt="手写答卷"
+                      className="max-h-72 rounded-xl border border-white/10 bg-[#f8f7f4] object-contain"
+                    />
+                  )}
+                  {a.aiFeedback && (
+                    <div className="rounded-xl bg-white/[0.04] p-2.5 text-xs text-[#c9c9cf]">
+                      AI 批改参考：{a.aiFeedback}
+                    </div>
+                  )}
+                  {a.teacherNote && (
+                    <div className="rounded-xl bg-[#58c88c]/10 p-2.5 text-xs text-[#7fe0af]">
+                      老师批注：{a.teacherNote}
+                    </div>
                   )}
                 </div>
-                {a.text && <div className="text-xs text-[#F8F7F4]/85">文字作答：{a.text}</div>}
-                {a.photoUrl && (
-                  <img
-                    src={a.photoUrl}
-                    alt="手写答卷"
-                    className="max-h-72 rounded-lg border border-white/10 bg-white object-contain"
-                  />
-                )}
-                {a.aiFeedback && (
-                  <div className="rounded-lg bg-white/[0.04] p-2.5 text-xs text-[#F8F7F4]/80">
-                    批改参考：{a.aiFeedback}
-                  </div>
-                )}
-                {a.teacherNote && (
-                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-xs text-emerald-200">
-                    老师批注：{a.teacherNote}
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#F8F7F4]/60">共 {subs.length} 份已提交云端作业</span>
+            <span className="text-xs text-[#8a8a8f]">共 {subs.length} 份已提交云端作业</span>
             <button
               type="button"
               onClick={fetchMySubmissions}
-              className="inline-flex items-center gap-1 text-xs text-[#E0A458] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#e0a458] hover:underline"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               刷新
@@ -392,11 +394,11 @@ export function HomeworkCenterView({
           </div>
 
           {loadingSubs || loadingDetail ? (
-            <div className="rounded-xl border border-white/10 bg-[#18181A] p-8 text-center text-xs text-[#F8F7F4]/60">
+            <div className="mp-card p-8 text-center text-xs text-[#8a8a8f]">
               加载中…
             </div>
           ) : subs.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-[#18181A] p-8 text-center text-xs text-[#F8F7F4]/55">
+            <div className="mp-card p-8 text-center text-xs text-[#8a8a8f]">
               还没有已提交的云端作业记录。输入老师的 HW-... 作业码并交卷后会显示在这里。
             </div>
           ) : (
@@ -404,41 +406,40 @@ export function HomeworkCenterView({
               <div
                 key={s._id}
                 onClick={() => openDetail(s._id)}
-                className="cursor-pointer rounded-xl border border-white/10 bg-[#18181A] p-4 transition-colors hover:border-[#E0A458]/50"
+                className="mp-card cursor-pointer border-[#e0a458]/25 p-4 transition-colors hover:border-[#e0a458]/60"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <ClipboardCheck className="h-4 w-4 text-[#E0A458]" />
-                    <span className="text-sm font-semibold text-[#F8F7F4]">{s.assignmentTitle}</span>
+                    <ClipboardCheck className="h-4 w-4 text-[#e0a458]" />
+                    <span className="text-sm font-bold text-[#f5f4f0]">{s.assignmentTitle}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                         s.teacherReviewed
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-amber-500/15 text-amber-300'
+                          ? 'bg-[#58c88c]/15 text-[#7fe0af]'
+                          : 'bg-[#e0a458]/15 text-[#f0c48a]'
                       }`}
                     >
-                      {s.teacherReviewed ? '老师已批改' : '待批改'}
+                      {s.teacherReviewed ? '老师已批改' : '待老师批改'}
                     </span>
                   </div>
-                  <div className="font-mono text-sm font-bold text-[#E0A458]">
+                  <div className="font-mono text-sm font-bold text-[#e0a458]">
                     {s.earnedMarks}/{s.totalMarks} ({s.percentage}% · {s.estimatedGrade})
                   </div>
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-[#F8F7F4]/55">
-                  <span>老师：{s.teacherName}</span>
-                  {s.className && <span>班级：{s.className}</span>}
+                <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-[#8a8a8f]">
+                  <span>{s.teacherName}{s.className ? ` · ${s.className}` : ''}</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     用时 {Math.round(s.usedSeconds / 60)} 分钟
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    {s.teacherReviewed ? <CheckCircle2 className="h-3 w-3 text-emerald-300" /> : <FileCheck2 className="h-3 w-3" />}
-                    点击查看逐题批改明细
+                  <span className="inline-flex items-center gap-1 text-[#c9c9cf]">
+                    {s.teacherReviewed ? <CheckCircle2 className="h-3 w-3 text-[#7fe0af]" /> : <FileCheck2 className="h-3 w-3" />}
+                    查看详情
                   </span>
                 </div>
                 {s.teacherComment && (
-                  <div className="mt-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-                    老师总评语：{s.teacherComment}
+                  <div className="mt-2 rounded-xl bg-[#58c88c]/10 px-3 py-2 text-xs text-[#7fe0af]">
+                    老师评语：{s.teacherComment}
                   </div>
                 )}
               </div>

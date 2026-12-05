@@ -270,26 +270,18 @@ export function PaperDownloaderView() {
   return (
     <div className="space-y-7">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F8F7F4]/50">
-            MODULE 05 · LIVE PAST PAPER SCRAPER &amp; PDF DOWNLOADER
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#F8F7F4]">
-            CAIE 9701 历年真题与评分标准下载
-          </h1>
-          <p className="mt-1.5 text-sm text-[#F8F7F4]/65">
-            按「年份 → 考季 → Paper 1–5 → 对应套卷」层级实时抓取真题网页，支持一键下载原卷 Question Paper (QP) 与评分标准 Mark Scheme (MS) PDF。
-          </p>
-        </div>
+      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.06] pb-4 sm:flex-row sm:items-center">
+        <h1 className="text-xl font-bold tracking-tight text-[#f5f4f0] sm:text-2xl">
+          历年真题与 MS 下载
+        </h1>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {sessionData?.pageUrl && (
             <a
               href={sessionData.pageUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3.5 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17171a] px-3.5 py-1.5 text-xs font-medium text-[#c9c9cf] transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap shrink-0"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               来源网页
@@ -302,20 +294,20 @@ export function PaperDownloaderView() {
               else loadYears(true);
             }}
             disabled={loadingYears || loadingFiles}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#18181A] px-3.5 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] disabled:opacity-45 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17171a] px-3.5 py-1.5 text-xs font-medium text-[#c9c9cf] transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a] disabled:opacity-45 whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingFiles ? 'animate-spin' : ''}`} />
-            重新抓取当前网页
+            刷新目录
           </button>
         </div>
       </div>
 
       {statusBanner && (
         <div
-          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+          className={`flex items-start gap-3 rounded-[14px] border px-4 py-3 text-sm ${
             statusBanner.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              : 'border-red-500/30 bg-red-500/10 text-red-300'
+              ? 'border-[#58c88c]/40 bg-[#58c88c]/10 text-[#7fe0af]'
+              : 'border-[#ff7878]/40 bg-[#ff7878]/10 text-[#ff9b9b]'
           }`}
         >
           {statusBanner.type === 'success' ? (
@@ -328,26 +320,25 @@ export function PaperDownloaderView() {
       )}
 
       {/* 4-Level Hierarchical Selector */}
-      <section className="rounded-xl border border-white/10 bg-[#18181A] p-5 sm:p-6 space-y-5">
+      <section className="mp-card p-5 sm:p-6 space-y-5">
         {/* Live Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-[#F8F7F4]/70">
-            <span className="text-[#F8F7F4]/45 uppercase tracking-wider">当前层级：</span>
-            <span className="rounded bg-[#111113] px-2 py-0.5 font-semibold text-[#E0A458]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3.5">
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-[#a8a8ae]">
+            <span className="rounded-lg bg-[#141416] px-2 py-0.5 font-semibold text-[#e0a458]">
               {selectedYear}
             </span>
-            <ChevronRight className="h-3.5 w-3.5 text-[#F8F7F4]/35" />
-            <span className="rounded bg-[#111113] px-2 py-0.5 font-semibold text-[#F8F7F4]">
+            <ChevronRight className="h-3.5 w-3.5 text-[#5c5c64]" />
+            <span className="rounded-lg bg-[#141416] px-2 py-0.5 font-semibold text-[#f5f4f0]">
               {activeSessionMeta?.sessionLabel ?? '—'}
             </span>
-            <ChevronRight className="h-3.5 w-3.5 text-[#F8F7F4]/35" />
-            <span className="rounded bg-[#111113] px-2 py-0.5 font-semibold text-[#F8F7F4]">
+            <ChevronRight className="h-3.5 w-3.5 text-[#5c5c64]" />
+            <span className="rounded-lg bg-[#141416] px-2 py-0.5 font-semibold text-[#f5f4f0]">
               {selectedPaper === 'ALL' ? '全部 Paper (P1–P5)' : `Paper ${selectedPaper}`}
             </span>
             {selectedPaper !== 'ALL' && (
               <>
-                <ChevronRight className="h-3.5 w-3.5 text-[#F8F7F4]/35" />
-                <span className="rounded bg-[#111113] px-2 py-0.5 font-semibold text-[#F8F7F4]/85">
+                <ChevronRight className="h-3.5 w-3.5 text-[#5c5c64]" />
+                <span className="rounded-lg bg-[#141416] px-2 py-0.5 font-semibold text-[#c9c9cf]">
                   {selectedComponent === 'ALL'
                     ? `全部套卷 (${activePaperGroup?.variants.length ?? 0})`
                     : `套卷 ${selectedComponent.slice(-1)} (${selectedComponent})`}
@@ -394,10 +385,10 @@ export function PaperDownloaderView() {
                       key={grp.year}
                       type="button"
                       onClick={() => handleSelectYear(grp.year)}
-                      className={`rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition-colors tabular-nums ${
+                      className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors tabular-nums ${
                         active
-                          ? 'border-[#E0A458] bg-[#E0A458] text-[#111113]'
-                          : 'border-white/12 bg-[#111113] text-[#F8F7F4]/80 hover:border-white/30 hover:text-[#F8F7F4]'
+                          ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208]'
+                          : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25 hover:text-[#f5f4f0]'
                       }`}
                     >
                       {grp.year}
@@ -420,14 +411,14 @@ export function PaperDownloaderView() {
                       key={sess.slug}
                       type="button"
                       onClick={() => handleSelectSession(sess.slug)}
-                      className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458] font-semibold'
-                          : 'border-white/12 bg-[#111113] text-[#F8F7F4]/75 hover:border-white/30 hover:text-[#F8F7F4]'
+                          ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208] font-semibold'
+                          : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25 hover:text-[#f5f4f0]'
                       }`}
                     >
                       <span>{sess.sessionLabel}</span>
-                      <span className="font-mono text-[11px] opacity-65">({sess.sessionCode})</span>
+                      <span className="font-mono text-[11px] opacity-70">({sess.sessionCode})</span>
                     </button>
                   );
                 })}
@@ -449,14 +440,14 @@ export function PaperDownloaderView() {
                       key={pNum}
                       type="button"
                       onClick={() => handleSelectPaper(pNum)}
-                      className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458] font-semibold'
-                          : 'border-white/12 bg-[#111113] text-[#F8F7F4]/75 hover:border-white/30 hover:text-[#F8F7F4]'
+                          ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208] font-semibold'
+                          : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25 hover:text-[#f5f4f0]'
                       }`}
                     >
                       <span className="font-mono font-bold">P{pNum}</span>
-                      <span className="text-[#F8F7F4]/60">
+                      <span className={active ? 'text-[#1a1208]/80' : 'text-[#8a8a8f]'}>
                         {pNum === 1
                           ? 'AS 选择'
                           : pNum === 2
@@ -468,7 +459,13 @@ export function PaperDownloaderView() {
                                 : 'A2 实验设计'}
                       </span>
                       {sessionData && (
-                        <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#F8F7F4]/65 tabular-nums">
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                            active
+                              ? 'bg-[#1a1208]/15 text-[#1a1208]'
+                              : 'bg-white/[0.06] text-[#a8a8ae]'
+                          }`}
+                        >
                           {count} 套
                         </span>
                       )}
@@ -479,10 +476,10 @@ export function PaperDownloaderView() {
                 <button
                   type="button"
                   onClick={() => handleSelectPaper('ALL')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     selectedPaper === 'ALL'
-                      ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458] font-semibold'
-                      : 'border-white/12 bg-[#111113] text-[#F8F7F4]/75 hover:border-white/30 hover:text-[#F8F7F4]'
+                      ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208] font-semibold'
+                      : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25 hover:text-[#f5f4f0]'
                   }`}
                 >
                   <span>查看全部 P1–P5</span>
@@ -500,10 +497,10 @@ export function PaperDownloaderView() {
                   <button
                     type="button"
                     onClick={() => setSelectedComponent('ALL')}
-                    className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                    className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
                       selectedComponent === 'ALL'
-                        ? 'border-[#E0A458] bg-[#E0A458] text-[#111113] font-semibold'
-                        : 'border-white/12 bg-[#111113] text-[#F8F7F4]/75 hover:border-white/30'
+                        ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208] font-semibold'
+                        : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25'
                     }`}
                   >
                     全部套卷 ({activePaperGroup.variants.length})
@@ -515,10 +512,10 @@ export function PaperDownloaderView() {
                         key={v.componentCode}
                         type="button"
                         onClick={() => setSelectedComponent(v.componentCode)}
-                        className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors tabular-nums ${
+                        className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors tabular-nums ${
                           active
-                            ? 'border-[#E0A458] bg-[#E0A458] text-[#111113] font-semibold'
-                            : 'border-white/12 bg-[#111113] text-[#F8F7F4]/80 hover:border-white/30'
+                            ? 'border-[#e0a458] bg-[#e0a458] text-[#1a1208] font-semibold'
+                            : 'border-white/10 bg-[#141416] text-[#c9c9cf] hover:border-white/25'
                         }`}
                       >
                         套卷 {v.variant} ({v.componentCode})
@@ -549,19 +546,19 @@ export function PaperDownloaderView() {
             return (
               <div
                 key={group.paperNumber}
-                className="rounded-xl border border-white/10 bg-[#18181A] overflow-hidden"
+                className="mp-card overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#141416] px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#141416] px-5 py-3.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded bg-[#E0A458]/15 px-2 py-0.5 font-mono text-xs font-bold text-[#E0A458]">
+                    <span className="rounded-md bg-[#e0a458] px-2 py-0.5 font-mono text-xs font-bold text-[#1a1208]">
                       Paper {group.paperNumber}
                     </span>
-                    <span className="text-sm font-semibold text-[#F8F7F4]">
+                    <span className="text-sm font-semibold text-[#f5f4f0]">
                       {group.paperLabel}
                     </span>
-                    <span className="text-xs text-[#F8F7F4]/50">· {group.paperLabelZh}</span>
+                    <span className="text-xs text-[#8a8a8f]">· {group.paperLabelZh}</span>
                   </div>
-                  <span className="font-mono text-xs text-[#F8F7F4]/45 tabular-nums">
+                  <span className="font-mono text-xs text-[#7f7f88] tabular-nums">
                     共 {group.variants.length} 套真题
                   </span>
                 </div>
@@ -659,7 +656,7 @@ export function PaperDownloaderView() {
                               type="button"
                               disabled={pairBusy}
                               onClick={() => handleDownloadPair(variant)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-3.5 py-2 text-xs font-bold text-[#111113] transition-colors hover:bg-[#EBB66E] disabled:opacity-50 whitespace-nowrap"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap mp-btn-primary"
                             >
                               {pairBusy ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

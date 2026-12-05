@@ -317,9 +317,7 @@ export default function App() {
     startQuizSession({
       id: `quiz-ch-${chapterId}-${Date.now()}`,
       title: `${ch?.code ?? `Ch ${chapterId}`} · ${ch?.titleEn ?? ''}`,
-      subtitle: options?.filter
-        ? `按条件筛选单章练习（共 ${list.length} 题 · 基础前置 → 拔高后置）`
-        : `单章阶梯练习（基础前置 → 标准真题 → 拔高后置 · 严格无超前考点）`,
+      subtitle: options?.filter ? `已筛选 ${list.length} 题` : '单章阶梯练习',
       mode: 'practice',
       questions: list,
       initialQuestionIndex: resumeIdx,
@@ -518,7 +516,7 @@ export default function App() {
         startQuizSession({
           id: `quiz-task-${task.id}-${Date.now()}`,
           title: task.titleZh,
-          subtitle: `Day ${task.dayIndex} 复习任务 · ${task.estimatedMinutes} 分钟 · 基础前置 → 拔高后置`,
+          subtitle: `Day ${task.dayIndex} · ${task.estimatedMinutes} 分钟`,
           mode: 'practice',
           questions: single,
         });
@@ -559,26 +557,26 @@ export default function App() {
   }
 
   const navItems: Array<{ id: AppView; label: string; icon: React.ReactNode }> = [
-    { id: 'overview', label: '总览工作台', icon: <LayoutDashboard className="h-4 w-4" /> },
-    { id: 'practice', label: '30 章节基础练习', icon: <BookOpen className="h-4 w-4" /> },
+    { id: 'overview', label: '总览', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'practice', label: '章节练习', icon: <BookOpen className="h-4 w-4" /> },
     { id: 'selfselect', label: '章节自选', icon: <Layers className="h-4 w-4" /> },
-    { id: 'mock', label: '模拟考与跨章练习', icon: <Award className="h-4 w-4" /> },
-    { id: 'homework', label: '作业中心', icon: <ClipboardCheck className="h-4 w-4" /> },
-    { id: 'teacher', label: '教师批改工作台', icon: <GraduationCap className="h-4 w-4" /> },
-    { id: 'analytics', label: '错题频率与复习计划', icon: <BarChart3 className="h-4 w-4" /> },
-    { id: 'papers', label: '历年真题下载', icon: <DownloadCloud className="h-4 w-4" /> },
+    { id: 'mock', label: '模考与跨章', icon: <Award className="h-4 w-4" /> },
+    { id: 'homework', label: '作业', icon: <ClipboardCheck className="h-4 w-4" /> },
+    { id: 'teacher', label: '教师端', icon: <GraduationCap className="h-4 w-4" /> },
+    { id: 'analytics', label: '错题复习', icon: <BarChart3 className="h-4 w-4" /> },
+    { id: 'papers', label: '真题下载', icon: <DownloadCloud className="h-4 w-4" /> },
   ];
 
   const currentNavLabel = navItems.find((n) => n.id === activeView)?.label ?? '工作台';
 
   return (
-    <div className="min-h-screen bg-[#111113] text-[#F8F7F4] lg:flex">
+    <div className="min-h-screen bg-[#101012] text-[#f5f4f0] lg:flex">
       {/* Desktop Left Sidebar (272px) */}
-      <aside className="hidden w-[272px] shrink-0 flex-col justify-between border-r border-white/10 bg-[#141416] lg:flex">
+      <aside className="hidden w-[272px] shrink-0 flex-col justify-between border-r border-white/[0.06] bg-[#121215] lg:flex">
         <div>
-          <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
-            <FlaskConical className="h-5 w-5 text-[#E0A458]" />
-            <span className="font-mono text-base font-bold tracking-tight text-[#F8F7F4] whitespace-nowrap">
+          <div className="flex h-16 items-center gap-2.5 border-b border-white/[0.06] px-6">
+            <FlaskConical className="h-5 w-5 text-[#e0a458]" />
+            <span className="font-mono text-base font-bold tracking-tight text-[#f5f4f0] whitespace-nowrap">
               9701Easytest
             </span>
           </div>
@@ -594,10 +592,10 @@ export default function App() {
                     setFocusMockModules(false);
                     setActiveView(item.id);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-[#E0A458]/12 text-[#E0A458]'
-                      : 'text-[#F8F7F4]/65 hover:bg-white/[0.04] hover:text-[#F8F7F4]'
+                      ? 'bg-[#e0a458] text-[#1a1208] font-semibold'
+                      : 'text-[#a8a8ae] hover:bg-white/[0.04] hover:text-[#f5f4f0]'
                   }`}
                 >
                   {item.icon}
@@ -608,18 +606,18 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-white/10 p-4 text-xs text-[#F8F7F4]/60">
+        <div className="space-y-3 border-t border-white/[0.06] p-4 text-xs text-[#8a8a8f]">
           <div className="space-y-2">
             <button
               onClick={() => {
                 setAccountModalTab('wechat');
                 setAccountModalOpen(true);
               }}
-              className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-left text-xs font-medium text-[#F8F7F4]/90 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458]"
+              className="flex w-full items-center justify-between rounded-xl border border-white/[0.06] bg-[#17171a] px-3 py-2 text-left text-xs font-medium text-[#f5f4f0]/90 transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a]"
             >
               <span className="inline-flex items-center gap-1.5 truncate">
                 {currentUser ? (
-                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#E0A458]" />
+                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#e0a458]" />
                 ) : (
                   <LogIn className="h-3.5 w-3.5 shrink-0" />
                 )}
@@ -627,21 +625,21 @@ export default function App() {
                   {currentUser ? `${currentUser.displayName}` : '微信登录'}
                 </span>
               </span>
-              <span className="font-mono text-[11px] text-[#F8F7F4]/45 shrink-0">
+              <span className="font-mono text-[11px] text-[#7f7f88] shrink-0">
                 {currentUser ? '已登录' : '未登录'}
               </span>
             </button>
             <button
               onClick={() => setAiConfigModalOpen(true)}
-              className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-left text-xs font-medium text-[#F8F7F4]/90 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458]"
+              className="flex w-full items-center justify-between rounded-xl border border-white/[0.06] bg-[#17171a] px-3 py-2 text-left text-xs font-medium text-[#f5f4f0]/90 transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a]"
             >
               <span className="inline-flex items-center gap-1.5 truncate">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#E0A458]" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e0a458]" />
                 <span className="truncate">模型配置 / 同步小程序</span>
               </span>
               <span
                 className={`font-mono text-[11px] shrink-0 ${
-                  aiConfigured ? 'text-emerald-300' : 'text-[#F8F7F4]/45'
+                  aiConfigured ? 'text-[#7fe0af]' : 'text-[#7f7f88]'
                 }`}
               >
                 {aiConfigured ? '已配置' : '未配置'}
@@ -652,23 +650,16 @@ export default function App() {
                 setAccountModalTab('reset');
                 setAccountModalOpen(true);
               }}
-              className="flex w-full items-center gap-1.5 rounded-lg border border-white/10 bg-[#18181A] px-3 py-2 text-left text-xs font-medium text-[#F8F7F4]/80 transition-colors hover:border-red-400/50 hover:text-red-300"
+              className="flex w-full items-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#17171a] px-3 py-2 text-left text-xs font-medium text-[#a8a8ae] transition-colors hover:border-[#ff7878]/50 hover:text-[#ff9b9b]"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" />
               <span>重置 / 回退练习记录</span>
             </button>
           </div>
 
-          <div className="border-t border-white/10 pt-3">
-            <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#F8F7F4]/45">
-              CAIE 9701 Syllabus
-            </div>
-            <div className="mt-1 font-mono text-xs text-[#F8F7F4]/75 tabular-nums">
-              30 Chapters · 6 Modules
-            </div>
-            <div className="mt-0.5 font-mono text-[11px] text-[#F8F7F4]/50 tabular-nums">
-              2018–2026 Past Papers
-            </div>
+          <div className="flex items-center justify-between border-t border-white/[0.06] pt-3 font-mono text-[11px] text-[#7f7f88] tabular-nums">
+            <span>CAIE 9701</span>
+            <span>2018–2026</span>
           </div>
         </div>
       </aside>
@@ -676,62 +667,61 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-white/10 bg-[#111113]/95 px-4 backdrop-blur-xs sm:px-8">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#101012]/95 px-3 backdrop-blur-xs sm:h-16 sm:gap-4 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="rounded-lg border border-white/15 p-2 text-[#F8F7F4]/75 hover:text-[#E0A458] lg:hidden"
+              className="shrink-0 rounded-xl border border-white/10 bg-[#17171a] p-2 text-[#c9c9cf] hover:text-[#e0a458] lg:hidden"
               aria-label="切换导航菜单"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
-            <div className="flex items-center gap-2 text-sm text-[#F8F7F4]/55 min-w-0">
-              <span className="font-mono text-xs font-bold tracking-tight text-[#F8F7F4] whitespace-nowrap">
+            <div className="flex min-w-0 items-center gap-2 text-sm text-[#8a8a8f]">
+              <span className="hidden font-mono text-xs font-bold tracking-tight text-[#f5f4f0] whitespace-nowrap sm:inline">
                 9701Easytest
               </span>
-              <span aria-hidden="true">/</span>
-              <span className="truncate text-[#F8F7F4]/85">
+              <span className="hidden sm:inline" aria-hidden="true">/</span>
+              <span className="truncate font-semibold text-[#f5f4f0]">
                 {activeQuiz ? activeQuiz.title : currentNavLabel}
               </span>
             </div>
           </div>
 
           {!activeQuiz && (
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
               <button
-                onClick={() => setAssignmentModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+                onClick={() => setAiConfigModalOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-[#17171a] px-2.5 py-1.5 text-xs font-medium text-[#c9c9cf] transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap lg:hidden"
               >
-                <Share2 className="h-3.5 w-3.5 text-[#E0A458]" />
-                作业码
+                <Sparkles className="h-3.5 w-3.5 text-[#e0a458]" />
+                模型配置
               </button>
               <button
-                onClick={() => {
-                  setAccountModalTab('reset');
-                  setAccountModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-white/25 hover:text-[#F8F7F4] whitespace-nowrap shrink-0"
+                onClick={() => setAssignmentModalOpen(true)}
+                className="hidden shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[#e0a458]/20 whitespace-nowrap sm:inline-flex mp-pill"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                记录重置
+                <Share2 className="h-3.5 w-3.5 text-[#e0a458]" />
+                作业码
               </button>
               <button
                 onClick={() => {
                   setAccountModalTab('wechat');
                   setAccountModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-[#18181A] px-3 py-2 text-xs font-medium text-[#F8F7F4]/85 transition-colors hover:border-[#E0A458]/60 hover:text-[#E0A458] whitespace-nowrap shrink-0"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-[#17171a] px-2.5 py-1.5 text-xs font-medium text-[#f5f4f0]/90 transition-colors hover:border-[#e0a458]/50 hover:text-[#f0c48a] whitespace-nowrap sm:gap-1.5 sm:px-3"
               >
                 {currentUser ? (
-                  <UserCheck className="h-3.5 w-3.5 text-[#E0A458]" />
+                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#e0a458]" />
                 ) : (
-                  <LogIn className="h-3.5 w-3.5" />
+                  <LogIn className="h-3.5 w-3.5 shrink-0" />
                 )}
-                {currentUser ? currentUser.displayName : '微信登录'}
+                <span className="max-w-[72px] truncate sm:max-w-[120px]">
+                  {currentUser ? currentUser.displayName : '微信登录'}
+                </span>
               </button>
               <button
                 onClick={handleStartQuickMock}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E0A458] px-3.5 py-2 text-xs font-bold text-[#111113] transition-colors hover:bg-[#EBB66E] whitespace-nowrap shrink-0"
+                className="hidden shrink-0 items-center gap-1.5 px-3.5 py-1.5 text-xs whitespace-nowrap sm:inline-flex mp-btn-primary"
               >
                 <Play className="h-3.5 w-3.5" />
                 AS 小模考
@@ -742,8 +732,8 @@ export default function App() {
 
         {/* Mobile Drawer Nav */}
         {mobileMenuOpen && (
-          <div className="border-b border-white/10 bg-[#141416] p-3 lg:hidden">
-            <nav className="space-y-1">
+          <div className="border-b border-white/[0.06] bg-[#121215] p-3 lg:hidden">
+            <nav className="grid grid-cols-2 gap-1.5" aria-label="移动端主导航">
               {navItems.map((item) => {
                 const active = !activeQuiz && activeView === item.id;
                 return (
@@ -755,36 +745,61 @@ export default function App() {
                       setActiveView(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                      active ? 'bg-[#E0A458]/15 text-[#E0A458]' : 'text-[#F8F7F4]/75'
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-nowrap ${
+                      active
+                        ? 'bg-[#e0a458] text-[#1a1208] font-semibold'
+                        : 'bg-[#17171a] text-[#a8a8ae]'
                     }`}
                   >
                     {item.icon}
-                    <span>{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
+            </nav>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-white/[0.06] pt-2.5">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAssignmentModalOpen(true);
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#17171a] px-3 py-2 text-xs font-medium text-[#f0c48a]"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#e0a458]" />
+                <span>作业码</span>
+              </button>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAccountModalTab('reset');
+                  setAccountModalOpen(true);
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#17171a] px-3 py-2 text-xs font-medium text-[#a8a8ae]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>重置记录</span>
+              </button>
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setAiConfigModalOpen(true);
                 }}
-                className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#18181A] px-3 py-2.5 text-sm font-medium text-[#F8F7F4]/85"
+                className="col-span-2 flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#17171a] px-3 py-2 text-xs font-medium text-[#f5f4f0]/85"
               >
-                <span className="inline-flex items-center gap-3">
-                  <Sparkles className="h-4 w-4 text-[#E0A458]" />
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5 text-[#e0a458]" />
                   <span>模型配置 / 同步小程序</span>
                 </span>
-                <span className="font-mono text-xs text-[#F8F7F4]/50">
+                <span className={`font-mono text-[11px] ${aiConfigured ? 'text-[#7fe0af]' : 'text-[#7f7f88]'}`}>
                   {aiConfigured ? '已配置' : '未配置'}
                 </span>
               </button>
-            </nav>
+            </div>
           </div>
         )}
 
         {/* Viewport Body */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-8 sm:py-8 ${!activeQuiz ? 'pb-24 lg:pb-8' : ''}`}>
           {activeQuiz ? (
             <QuizWorkspace
               session={activeQuiz}
@@ -911,6 +926,44 @@ export default function App() {
             />
           )}
         </main>
+
+        {/* Mobile Bottom Tab Bar matching miniprogram/app.json tabBar */}
+        {!activeQuiz && (
+          <nav
+            className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-white/[0.06] bg-[#121215]/95 px-2 py-1.5 backdrop-blur-xs lg:hidden"
+            aria-label="移动端底部导航"
+          >
+            {(
+              [
+                { id: 'overview', label: '首页', icon: <LayoutDashboard className="h-4 w-4" /> },
+                { id: 'practice', label: '练习', icon: <BookOpen className="h-4 w-4" /> },
+                { id: 'mock', label: '模考', icon: <Award className="h-4 w-4" /> },
+                { id: 'analytics', label: '错题', icon: <BarChart3 className="h-4 w-4" /> },
+                { id: 'homework', label: '作业', icon: <ClipboardCheck className="h-4 w-4" /> },
+              ] as Array<{ id: AppView; label: string; icon: React.ReactNode }>
+            ).map((tab) => {
+              const active = activeView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveQuiz(null);
+                    setFocusMockModules(false);
+                    setActiveView(tab.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition-colors ${
+                    active ? 'text-[#e0a458]' : 'text-[#7f7f88] hover:text-[#f5f4f0]'
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
 
       <AccountResetModal

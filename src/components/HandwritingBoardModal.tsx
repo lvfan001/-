@@ -228,18 +228,18 @@ export function HandwritingBoardModal({
       onClick={onClose}
     >
       <div
-        className="flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-white/15 bg-[#141416] text-[#F8F7F4] shadow-2xl"
+        className="flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c0c0e] text-[#f4f2ee] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <PenTool className="h-4 w-4 text-[#E0A458]" />
-            <span className="text-sm font-semibold">{title}</span>
+            <PenTool className="h-4 w-4 text-[#e0a458]" />
+            <span className="text-sm font-bold">{title}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/15 p-1.5 text-[#F8F7F4]/70 hover:text-[#F8F7F4]"
+            className="rounded-xl border border-white/10 bg-[#1c1c20] p-1.5 text-[#a8a8ae] hover:text-[#f4f2ee]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -247,8 +247,8 @@ export function HandwritingBoardModal({
 
         <div className="p-4">
           <div
-            className={`relative h-[380px] w-full overflow-hidden rounded-xl border border-white/15 ${
-              paperMode ? 'bg-[#F8F7F4]' : 'bg-[#0F1215]'
+            className={`relative h-[380px] w-full overflow-hidden rounded-2xl border-2 border-[#e0a458]/45 shadow-[0_8px_30px_rgba(0,0,0,0.5)] ${
+              paperMode ? 'bg-[#fbfaf7]' : 'bg-[#0f1215]'
             }`}
           >
             <canvas
@@ -261,7 +261,7 @@ export function HandwritingBoardModal({
             />
             {isEmpty && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-[#8A8A8F]">
-                在此书写化学方程式、电子转移弯箭头、键线式或计算推导（支持鼠标 / 手写笔 / 触控）
+                手写板画布
               </div>
             )}
           </div>
@@ -294,10 +294,10 @@ export function HandwritingBoardModal({
                     setWidthIdx(idx);
                     setEraser(false);
                   }}
-                  className={`rounded-lg border px-2.5 py-1 text-xs ${
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                     !eraser && widthIdx === idx
-                      ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                      : 'border-white/12 bg-[#18181A] text-[#F8F7F4]/70'
+                      ? 'border-[#e0a458] bg-[#e0a458] text-[#201607] font-semibold'
+                      : 'border-white/10 bg-[#1c1c20] text-[#b9b9c0]'
                   }`}
                 >
                   {w.label}
@@ -306,10 +306,10 @@ export function HandwritingBoardModal({
               <button
                 type="button"
                 onClick={() => setEraser((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs ${
+                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-medium ${
                   eraser
-                    ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                    : 'border-white/12 bg-[#18181A] text-[#F8F7F4]/70'
+                    ? 'border-[#e0a458] bg-[#e0a458] text-[#201607] font-semibold'
+                    : 'border-white/10 bg-[#1c1c20] text-[#b9b9c0]'
                 }`}
               >
                 <Eraser className="h-3.5 w-3.5" />
@@ -318,7 +318,7 @@ export function HandwritingBoardModal({
               <button
                 type="button"
                 onClick={handleUndo}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-[#18181A] px-2.5 py-1 text-xs text-[#F8F7F4]/75 hover:border-white/30"
+                className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#1c1c20] px-2.5 py-1 text-xs text-[#e4e2dd] hover:border-white/25"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 撤销
@@ -326,7 +326,7 @@ export function HandwritingBoardModal({
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-[#18181A] px-2.5 py-1 text-xs text-red-300 hover:border-red-400/50"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#ff7878]/35 bg-[#1c1c20] px-2.5 py-1 text-xs text-[#ff9b9b] hover:bg-[#ff7878]/10"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 清空
@@ -337,31 +337,31 @@ export function HandwritingBoardModal({
               <button
                 type="button"
                 onClick={() => setPaperMode((v) => !v)}
-                className={`rounded-lg border px-2.5 py-1 text-xs ${
+                className={`rounded-xl border px-2.5 py-1 text-xs font-medium ${
                   paperMode
-                    ? 'border-[#E0A458] bg-[#E0A458]/15 text-[#E0A458]'
-                    : 'border-white/12 bg-[#18181A] text-[#F8F7F4]/70'
+                    ? 'border-[#e0a458] bg-[#e0a458] text-[#201607] font-semibold'
+                    : 'border-white/10 bg-[#1c1c20] text-[#b9b9c0]'
                 }`}
               >
                 {paperMode ? '黑板模式' : '白纸模式'}
               </button>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#F8F7F4]/70">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#a8a8ae]">
                 <input
                   type="checkbox"
                   checked={exportWhite}
                   onChange={(e) => setExportWhite(e.target.checked)}
-                  className="accent-[#E0A458]"
+                  className="accent-[#e0a458]"
                 />
                 导出白底黑字（利好视觉模型识图）
               </label>
             </div>
           </div>
 
-          <div className="mt-4 flex justify-end gap-2.5 border-t border-white/10 pt-3">
+          <div className="mt-4 flex justify-end gap-2.5 border-t border-white/[0.06] pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 bg-[#18181A] px-4 py-2 text-xs font-medium text-[#F8F7F4]/80"
+              className="rounded-full border border-white/10 bg-[#1c1c20] px-4 py-2 text-xs font-medium text-[#c9c9cf]"
             >
               取消
             </button>
@@ -369,9 +369,9 @@ export function HandwritingBoardModal({
               type="button"
               disabled={isEmpty}
               onClick={handleSave}
-              className="rounded-lg bg-[#E0A458] px-4 py-2 text-xs font-bold text-[#111113] disabled:opacity-40"
+              className="rounded-full bg-[#e0a458] px-5 py-2 text-xs font-bold text-[#201607] disabled:opacity-40"
             >
-              保存为手写答案
+              完成并保存
             </button>
           </div>
         </div>

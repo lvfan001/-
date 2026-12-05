@@ -291,19 +291,19 @@ export function AccountResetModal({
       aria-modal="true"
       aria-label="微信授权登录与练习记录管理"
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/12 bg-[#18181A] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#1a1a1d] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-6 py-4">
           <div>
-            <h2 className="text-base font-semibold text-[#F8F7F4]">
+            <h2 className="text-base font-bold text-[#f5f4f0]">
               微信授权登录与练习记录管理
             </h2>
-            <p className="mt-0.5 text-xs text-[#F8F7F4]/55">
+            <p className="mt-0.5 text-xs text-[#8a8a8f]">
               用微信小程序账号登录，练习进度与错题回炉排期自动双向同步
             </p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#F8F7F4]/55 hover:bg-white/10 hover:text-[#F8F7F4]"
+            className="rounded-lg p-1.5 text-[#8a8a8f] hover:bg-white/10 hover:text-[#f5f4f0]"
             aria-label="关闭弹窗"
           >
             <X className="h-4 w-4" />
@@ -311,21 +311,19 @@ export function AccountResetModal({
         </div>
 
         <div className="border-b border-white/[0.06] px-6 py-3">
-          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-white/10 bg-[#111113] p-1">
+          <div className="mp-tabs max-w-md">
             <button
               onClick={() => {
                 setTab('wechat');
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                tab === 'wechat'
-                  ? 'bg-[#E0A458] text-[#111113] font-semibold'
-                  : 'text-[#F8F7F4]/60 hover:text-[#F8F7F4]'
+              className={`mp-tab inline-flex items-center justify-center gap-1.5 ${
+                tab === 'wechat' ? 'mp-tab-on' : ''
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
-              {currentUser ? '微信同步与绑定' : '微信授权同步登录'}
+              {currentUser ? '微信同步与绑定' : '微信授权登录'}
             </button>
             <button
               onClick={() => {
@@ -333,11 +331,7 @@ export function AccountResetModal({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                tab === 'reset'
-                  ? 'bg-[#E0A458] text-[#111113] font-semibold'
-                  : 'text-[#F8F7F4]/60 hover:text-[#F8F7F4]'
-              }`}
+              className={`mp-tab ${tab === 'reset' ? 'mp-tab-on' : ''}`}
             >
               练习记录重置与回退
             </button>
@@ -366,11 +360,8 @@ export function AccountResetModal({
                   <div>
                     <div className="flex items-center gap-2 text-sm font-semibold text-[#F8F7F4]">
                       <RotateCcw className="h-4 w-4 text-[#E0A458]" />
-                      回退本次 / 最近一次练习记录
+                      回退最近一次练习记录
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#F8F7F4]/60">
-                      如果只是随便试做了几题、没有认真作答，可一键撤回该次练习产生的所有对错统计与模考记录，保留此前真实历史进度。
-                    </p>
                   </div>
                 </div>
 
@@ -412,7 +403,7 @@ export function AccountResetModal({
                   </div>
                 ) : (
                   <div className="mt-3 rounded-lg border border-dashed border-white/12 bg-[#18181A] px-4 py-3 text-xs text-[#F8F7F4]/50">
-                    当前或最近一次练习暂无可回退的作答记录。进入任意练习提交答案后，此处即可一键回退该次试做。
+                    暂无可回退的练习记录
                   </div>
                 )}
               </div>
@@ -567,7 +558,7 @@ export function AccountResetModal({
                       <div className="text-[11px] uppercase tracking-wider text-[#F8F7F4]/50">
                         网页端授权确认码
                       </div>
-                      <div className="mt-1 font-mono text-3xl font-semibold tracking-[0.3em] text-[#E0A458] tabular-nums">
+                      <div className="mt-1 font-mono text-3xl font-bold tracking-[0.3em] text-[#e0a458] tabular-nums">
                         {wechatSession.code.replace(/^(\d{3})(\d{3})$/, '$1 $2')}
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#F8F7F4]/55">
