@@ -18,7 +18,7 @@ import { enforceForwardDependencyIsolation } from './src/utils/chapterClassifier
 import { registerAuthRoutes, getAuthenticatedUser } from './server/auth.ts';
 import { hydrateUserStore } from './server/userStore.ts';
 import { registerQuestionRoutes } from './server/questionsApi.ts';
-import { registerClassroomRoutes, getSavedUserAiConfig } from './server/classroomApi.ts';
+import { registerClassroomRoutes, resolveWebUserAiConfig } from './server/classroomApi.ts';
 import { ensureClippedImageOnDisk } from './server/paperCropper.ts';
 import {
   downloadAndCache9701Pdf,
@@ -29,6 +29,8 @@ import {
 import {
   getGradingProvidersStatus,
   gradeStructuredWithAi,
+  isPrivateOrBlockedHost,
+  supportsVisionModel,
   testModelConnection,
   type CustomModelConfig,
   type CustomVisionConfig,
@@ -41,6 +43,37 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.use(express.json({ limit: '25mb' }));
 registerAuthRoutes(app);
+
+// Must be registered BEFORE registerQuestionRoutes(app) so `/api/questions/:id` does not swallow it
+app.get('/api/questions/grading-providers', (req, res) => {
+  const status = getGradingProvidersStatus();
+  const authUser = getAuthenticatedUser(req);
+  let userAi: {
+    configured: boolean;
+    source: 'user' | 'teacher';
+    teacherName?: string;
+    model?: string;
+    visionModel?: string;
+    supportsVision: boolean;
+  } | null = null;
+  if (authUser) {
+    const resolved = resolveWebUserAiConfig(authUser.id);
+    if (resolved) {
+      const cfg = resolved.config;
+      const visionModel = cfg.visionModel || (supportsVisionModel(cfg.model) ? cfg.model : '');
+      userAi = {
+        configured: Boolean((cfg.baseUrl && cfg.apiKey && cfg.model) || cfg.visionModel),
+        source: resolved.source,
+        teacherName: resolved.teacherName,
+        model: cfg.model || undefined,
+        visionModel: visionModel || undefined,
+        supportsVision: Boolean(visionModel && supportsVisionModel(visionModel)),
+      };
+    }
+  }
+  res.json({ ...status, userAi });
+});
+
 registerQuestionRoutes(app);
 registerClassroomRoutes(app);
 
@@ -952,10 +985,6 @@ app.post('/api/plan/generate', async (req, res) => {
 });
 
 // 7. Structured Answer AI Mark-Scheme Grader (DeepSeek / OpenAI-compatible / Gemini / Imported Models)
-app.get('/api/questions/grading-providers', (_req, res) => {
-  res.json(getGradingProvidersStatus());
-});
-
 app.post('/api/ai/test-model', async (req, res) => {
   const { baseUrl, apiKey, model } = (req.body ?? {}) as {
     baseUrl?: string;
@@ -1013,14 +1042,23 @@ app.post('/api/questions/grade-structured', async (req, res) => {
   if (!effText?.apiKey || !effVision?.model) {
     const authUser = getAuthenticatedUser(req);
     if (authUser) {
-      const saved = getSavedUserAiConfig(authUser.id);
-      if (saved) {
+      const resolved = resolveWebUserAiConfig(authUser.id);
+      if (resolved) {
+        const saved = resolved.config;
+        const textLabel =
+          resolved.source === 'teacher'
+            ? `${resolved.teacherName || '老师'}共享语言模型`
+            : '服务端已存个人模型';
+        const visionLabel =
+          resolved.source === 'teacher'
+            ? `${resolved.teacherName || '老师'}共享视觉模型`
+            : '服务端已存视觉模型';
         if (!effText?.baseUrl && saved.baseUrl && saved.apiKey && saved.model) {
           effText = {
             baseUrl: saved.baseUrl,
             apiKey: saved.apiKey,
             model: saved.model,
-            label: '服务端已存个人模型',
+            label: textLabel,
           };
         }
         if (!effVision?.model && saved.visionModel) {
@@ -1028,7 +1066,7 @@ app.post('/api/questions/grade-structured', async (req, res) => {
             baseUrl: saved.visionBaseUrl || saved.baseUrl,
             apiKey: saved.visionApiKey || saved.apiKey,
             model: saved.visionModel,
-            label: '服务端已存视觉模型',
+            label: visionLabel,
           };
         }
       }
@@ -1059,6 +1097,53 @@ app.post('/api/questions/grade-structured', async (req, res) => {
 
 const CLOUDBASE_CDN_BASE = 'https://cloud1-d8gpri1bw63520709-1535968138.tcloudbaseapp.com';
 
+function inferImageContentType(filename: string, upstreamType?: string | null): string {
+  if (upstreamType && upstreamType.startsWith('image/')) return upstreamType;
+  if (/\.webp$/i.test(filename)) return 'image/webp';
+  if (/\.png$/i.test(filename)) return 'image/png';
+  return 'image/jpeg';
+}
+
+app.get('/api/image-proxy', async (req, res) => {
+  const rawUrl = String(req.query.url || '').trim();
+  if (!rawUrl) {
+    return res.status(400).send('Missing url');
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return res.status(400).send('Invalid url');
+  }
+  if (parsed.protocol !== 'https:' || isPrivateOrBlockedHost(parsed.hostname)) {
+    return res.status(403).send('Blocked image proxy url');
+  }
+  try {
+    const upstream = await fetch(parsed.toString(), {
+      signal: AbortSignal.timeout(10000),
+      redirect: 'follow',
+    });
+    if (!upstream.ok) {
+      return res.status(upstream.status).send('Upstream image error');
+    }
+    const ct = upstream.headers.get('content-type') || '';
+    if (!ct.toLowerCase().startsWith('image/')) {
+      return res.status(415).send('Unsupported content type');
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    if (buf.length > 10 * 1024 * 1024) {
+      return res.status(413).send('Image too large');
+    }
+    res.setHeader('Content-Type', ct);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    return res.send(buf);
+  } catch {
+    return res.status(502).send('Failed to proxy image');
+  }
+});
+
 app.get('/clipped-papers/:kind/:filename', async (req, res, next) => {
   const { kind, filename } = req.params;
   if (kind !== 'qp' && kind !== 'ms') {
@@ -1070,17 +1155,31 @@ app.get('/clipped-papers/:kind/:filename', async (req, res, next) => {
   const localPath = path.resolve(__dirname, 'public', 'clipped-papers', kind, filename);
   if (fs.existsSync(localPath)) {
     res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(localPath);
   }
+  // Same-origin proxy from CloudBase CDN (never 302-redirect to cross-origin, which taints canvas export)
   const cdnUrl = `${CLOUDBASE_CDN_BASE}/clipped-papers/${kind}/${encodeURIComponent(filename)}`;
   try {
-    const head = await fetch(cdnUrl, {
-      method: 'HEAD',
-      signal: AbortSignal.timeout(4000),
+    const upstream = await fetch(cdnUrl, {
+      signal: AbortSignal.timeout(10000),
     });
-    if (head.ok) {
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.redirect(302, cdnUrl);
+    if (upstream.ok) {
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length > 0) {
+        try {
+          fs.mkdirSync(path.dirname(localPath), { recursive: true });
+          fs.writeFileSync(localPath, buf);
+        } catch {
+          // ignore read-only disk
+        }
+        res.setHeader('Content-Type', inferImageContentType(filename, upstream.headers.get('content-type')));
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        return res.send(buf);
+      }
     }
   } catch {
     // fallback to on-demand PDF cropper
@@ -1088,6 +1187,8 @@ app.get('/clipped-papers/:kind/:filename', async (req, res, next) => {
   const filePath = await ensureClippedImageOnDisk(kind, filename);
   if (filePath) {
     res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     return res.sendFile(filePath);
   }
   return res.status(404).send('Clipped exam image not found');

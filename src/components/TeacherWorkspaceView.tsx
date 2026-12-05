@@ -164,6 +164,7 @@ interface StudentRow {
   studentName: string;
   alias: string;
   displayName: string;
+  bound?: boolean;
   submissionCount: number;
   avgPercentage: number;
   lastSubmittedAt: number;
@@ -177,6 +178,14 @@ interface StudentRow {
     submittedAt: number;
     teacherReviewed: boolean;
   }>;
+}
+
+interface StudentSearchCandidate {
+  studentId: string;
+  username: string;
+  displayName: string;
+  wechatBound: boolean;
+  added: boolean;
 }
 
 interface ReportItem {
@@ -278,6 +287,9 @@ export function TeacherWorkspaceView({
   const [newClassKind, setNewClassKind] = useState<'group' | '1v1'>('group');
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [aliasDrafts, setAliasDrafts] = useState<Record<string, string>>({});
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [studentCandidates, setStudentCandidates] = useState<StudentSearchCandidate[]>([]);
+  const [searchingStudents, setSearchingStudents] = useState(false);
 
   // Reports tab
   const [reports, setReports] = useState<ReportItem[]>([]);
@@ -722,6 +734,65 @@ export function TeacherWorkspaceView({
     });
     if (resp.ok) {
       setBanner({ type: 'ok', text: '学生备注已更新' });
+      await loadStudents();
+    }
+  }
+
+  async function handleSearchStudents(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!authToken) return;
+    setSearchingStudents(true);
+    try {
+      const q = studentSearchQuery.trim();
+      const resp = await fetch(
+        `/api/classroom/students/search${q ? `?keyword=${encodeURIComponent(q)}` : ''}`,
+        { headers: authHeaders() }
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        setStudentCandidates((data.items ?? []) as StudentSearchCandidate[]);
+      }
+    } finally {
+      setSearchingStudents(false);
+    }
+  }
+
+  async function handleAddStudent(studentId: string) {
+    if (!authToken) return;
+    const resp = await fetch('/api/classroom/students/add', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders(),
+      },
+      body: JSON.stringify({ studentId }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      setBanner({ type: 'err', text: data.error || '添加学生失败' });
+      return;
+    }
+    setBanner({
+      type: 'ok',
+      text: `已添加学生「${data.studentName}」，其网页端登录即可直接使用你的 AI 批改服务`,
+    });
+    setStudentCandidates((prev) =>
+      prev.map((c) => (c.studentId === studentId ? { ...c, added: true } : c))
+    );
+    await loadStudents();
+  }
+
+  async function handleRemoveStudent(studentId: string) {
+    if (!authToken) return;
+    const resp = await fetch(`/api/classroom/students/${encodeURIComponent(studentId)}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    if (resp.ok) {
+      setBanner({ type: 'ok', text: '已移除学生绑定' });
+      setStudentCandidates((prev) =>
+        prev.map((c) => (c.studentId === studentId ? { ...c, added: false } : c))
+      );
       await loadStudents();
     }
   }
@@ -1831,11 +1902,73 @@ export function TeacherWorkspaceView({
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#18181B] p-4 space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold text-[#F8F7F4]">
+                添加学生（共享老师 AI 批改服务）
+              </h3>
+              <p className="mt-1 text-[11px] text-[#F8F7F4]/55">
+                搜索已注册网页端账号的学生并添加后，该学生在网页端登录即可直接使用你配置的语言/视觉 AI 批改（注：微信小程序端「我的学生」与网页端账号体系相互独立）。
+              </p>
+            </div>
+            <form onSubmit={handleSearchStudents} className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={studentSearchQuery}
+                onChange={(e) => setStudentSearchQuery(e.target.value)}
+                placeholder="输入学生账号名或昵称（留空查看最近注册）"
+                className="flex-1 min-w-[200px] rounded-xl border border-white/10 bg-[#141416] px-3 py-2 text-xs text-[#F8F7F4]"
+              />
+              <button
+                type="submit"
+                disabled={searchingStudents}
+                className="rounded-xl bg-[#E0A458] px-4 py-2 text-xs font-semibold text-[#141416] disabled:opacity-50"
+              >
+                {searchingStudents ? '搜索中...' : '搜索学生'}
+              </button>
+            </form>
+            {studentCandidates.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {studentCandidates.map((c) => (
+                  <div
+                    key={c.studentId}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#141416] px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-[#F8F7F4]">{c.displayName}</span>
+                      <span className="ml-2 font-mono text-[11px] text-[#F8F7F4]/55">
+                        @{c.username}
+                      </span>
+                      {c.wechatBound && (
+                        <span className="ml-2 rounded-full bg-[#52B788]/15 px-2 py-0.5 text-[10px] text-[#7fe0af]">
+                          已绑微信
+                        </span>
+                      )}
+                    </div>
+                    {c.added ? (
+                      <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] text-[#7fe0af]">
+                        已添加
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAddStudent(c.studentId)}
+                        className="rounded-lg bg-[#E0A458] px-3 py-1 text-xs font-semibold text-[#141416]"
+                      >
+                        添加共享
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#18181B] p-4 space-y-3">
             <h3 className="text-sm font-semibold text-[#F8F7F4]">
-              已提交过作业的学生（{students.length} 人）
+              我的学生名册（{students.length} 人）
             </h3>
             {students.length === 0 ? (
-              <p className="text-xs text-[#F8F7F4]/55">暂无学生提交记录。</p>
+              <p className="text-xs text-[#F8F7F4]/55">暂无学生绑定或提交记录。</p>
             ) : (
               students.map((stu) => (
                 <div
@@ -1845,6 +1978,11 @@ export function TeacherWorkspaceView({
                   <div>
                     <p className="font-semibold text-[#F8F7F4]">
                       {stu.displayName}
+                      {stu.bound && (
+                        <span className="ml-2 rounded-full bg-[#E0A458]/15 px-2 py-0.5 text-[10px] font-medium text-[#E0A458]">
+                          已共享 AI
+                        </span>
+                      )}
                       <span className="ml-2 text-[#F8F7F4]/55 font-normal">
                         （提交 {stu.submissionCount} 次 · 均分 {stu.avgPercentage}%）
                       </span>
@@ -1867,6 +2005,15 @@ export function TeacherWorkspaceView({
                     >
                       保存备注
                     </button>
+                    {stu.bound && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStudent(stu.studentId)}
+                        className="rounded-lg border border-[#EF6461]/40 px-2.5 py-1 text-[#EF6461]"
+                      >
+                        移除
+                      </button>
+                    )}
                   </div>
                 </div>
               ))

@@ -160,6 +160,14 @@ export function QuizWorkspace({
   const [aiGradeError, setAiGradeError] = useState<string | null>(null);
   const [gradingProviders, setGradingProviders] = useState<GradingProviderOption[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>('auto');
+  const [serverUserAi, setServerUserAi] = useState<{
+    configured: boolean;
+    source: 'user' | 'teacher';
+    teacherName?: string;
+    model?: string;
+    visionModel?: string;
+    supportsVision: boolean;
+  } | null>(null);
   const [confirmRollback, setConfirmRollback] = useState(false);
   const [rolledBackNotice, setRolledBackNotice] = useState(false);
   const [showExtractedText, setShowExtractedText] = useState(false);
@@ -168,7 +176,7 @@ export function QuizWorkspace({
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [handwritingOpen, setHandwritingOpen] = useState(false);
   const [aiConfigModalOpen, setAiConfigModalOpen] = useState(false);
-  const [, setWebAiVersion] = useState(0);
+  const [webAiVersion, setWebAiVersion] = useState(0);
   const [studentNameInput, setStudentNameInput] = useState(() => {
     try {
       return localStorage.getItem('9701_student_name') || '';
@@ -219,12 +227,15 @@ export function QuizWorkspace({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/questions/grading-providers')
+    fetch('/api/questions/grading-providers', {
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!active || !data) return;
         const list = (data.providers ?? []) as GradingProviderOption[];
         setGradingProviders(list.filter((p) => p.configured));
+        setServerUserAi(data.userAi ?? null);
         if (data.defaultProvider) {
           setSelectedProvider(data.defaultProvider);
         }
@@ -233,7 +244,7 @@ export function QuizWorkspace({
     return () => {
       active = false;
     };
-  }, []);
+  }, [authToken, webAiVersion]);
 
   useEffect(() => {
     if (mockReport) return;
@@ -2019,6 +2030,11 @@ export function QuizWorkspace({
                     <Sliders className="h-3.5 w-3.5 text-[#e0a458]" />
                     模型配置
                   </button>
+                  {serverUserAi?.configured && serverUserAi.source === 'teacher' && (
+                    <span className="inline-flex items-center rounded-lg border border-[#58c88c]/35 bg-[#58c88c]/10 px-2.5 py-1 text-[11px] font-medium text-[#7fe0af]">
+                      已共享 {serverUserAi.teacherName || '老师'} AI{serverUserAi.supportsVision ? '（含识图）' : ''}
+                    </span>
+                  )}
                 </div>
               )}
 

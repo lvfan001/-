@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { Express, Request, Response } from 'express';
 import type { Question } from '../src/types/chemistry.ts';
 import { getAuthenticatedUser } from './auth.ts';
+import { getUserById, listUsers } from './userStore.ts';
 import {
   gradeStructuredWithAi,
   supportsVisionModel,
@@ -141,10 +142,20 @@ export interface QuestionReportRecord {
   resolvedBy?: string;
 }
 
+interface ClassroomStudentBinding {
+  teacherId: string;
+  studentId: string;
+  studentName: string;
+  alias: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 interface ClassroomStore {
   teachers: Record<string, TeacherProfile>;
   studentNames: Record<string, string>;
   studentAliases: Record<string, Record<string, string>>;
+  studentBindings: ClassroomStudentBinding[];
   teacherAiConfigs: Record<string, TeacherAiConfigStored>;
   userAiConfigs: Record<string, TeacherAiConfigStored>;
   classes: ClassroomClass[];
@@ -177,6 +188,7 @@ function readClassroomStore(): ClassroomStore {
       teachers: {},
       studentNames: {},
       studentAliases: {},
+      studentBindings: [],
       teacherAiConfigs: {},
       userAiConfigs: {},
       classes: [],
@@ -193,6 +205,7 @@ function readClassroomStore(): ClassroomStore {
       teachers: parsed.teachers ?? {},
       studentNames: parsed.studentNames ?? {},
       studentAliases: parsed.studentAliases ?? {},
+      studentBindings: Array.isArray(parsed.studentBindings) ? parsed.studentBindings : [],
       teacherAiConfigs: parsed.teacherAiConfigs ?? {},
       userAiConfigs: parsed.userAiConfigs ?? {},
       classes: Array.isArray(parsed.classes) ? parsed.classes : [],
@@ -205,6 +218,7 @@ function readClassroomStore(): ClassroomStore {
       teachers: {},
       studentNames: {},
       studentAliases: {},
+      studentBindings: [],
       teacherAiConfigs: {},
       userAiConfigs: {},
       classes: [],
@@ -346,10 +360,51 @@ function resolveAssignmentQuestions(body: Record<string, unknown>): string[] {
   return items.map((q) => q.id);
 }
 
+export interface ResolvedWebUserAiConfig {
+  config: TeacherAiConfigStored;
+  source: 'user' | 'teacher';
+  teacherName?: string;
+}
+
 export function getSavedUserAiConfig(userId: string): TeacherAiConfigStored | null {
   if (!userId) return null;
   const store = readClassroomStore();
   return store.userAiConfigs[userId] || store.teacherAiConfigs[userId] || null;
+}
+
+export function resolveWebUserAiConfig(userId: string): ResolvedWebUserAiConfig | null {
+  if (!userId) return null;
+  const store = readClassroomStore();
+  const own = store.userAiConfigs[userId] || store.teacherAiConfigs[userId];
+  if (own && ((own.baseUrl && own.apiKey && own.model) || own.visionModel)) {
+    return { config: own, source: 'user' };
+  }
+
+  // Fallback 1: explicit teacher-student binding
+  const bindings = store.studentBindings
+    .filter((b) => b.studentId === userId)
+    .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+  for (const b of bindings) {
+    const tCfg = store.teacherAiConfigs[b.teacherId] || store.userAiConfigs[b.teacherId];
+    if (tCfg && ((tCfg.baseUrl && tCfg.apiKey && tCfg.model) || tCfg.visionModel)) {
+      const teacherName = store.teachers[b.teacherId]?.name || '老师';
+      return { config: tCfg, source: 'teacher', teacherName };
+    }
+  }
+
+  // Fallback 2: teacher of a recent homework submission by this student
+  const recentSubs = store.submissions
+    .filter((s) => s.studentId === userId)
+    .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+  for (const s of recentSubs) {
+    const tCfg = store.teacherAiConfigs[s.teacherId] || store.userAiConfigs[s.teacherId];
+    if (tCfg && ((tCfg.baseUrl && tCfg.apiKey && tCfg.model) || tCfg.visionModel)) {
+      const teacherName = store.teachers[s.teacherId]?.name || s.teacherName || '老师';
+      return { config: tCfg, source: 'teacher', teacherName };
+    }
+  }
+
+  return null;
 }
 
 export function registerClassroomRoutes(app: Express): void {
@@ -489,7 +544,97 @@ export function registerClassroomRoutes(app: Express): void {
     res.json({ ok: true });
   });
 
-  // 学生名册 & 备注名
+  // 学生名册 & 备注名（合并手动添加 + 提交过作业的学生）
+  app.get('/api/classroom/students/search', (req: Request, res: Response) => {
+    const store = readClassroomStore();
+    const teacher = requireTeacher(req, res, store);
+    if (!teacher) return;
+    const keyword = String(req.query.keyword || '').trim().toLowerCase();
+    const boundSet = new Set(
+      store.studentBindings
+        .filter((b) => b.teacherId === teacher.userId)
+        .map((b) => b.studentId)
+    );
+    const items = listUsers()
+      .filter((u) => !u.mergedInto && u.id && u.id !== teacher.userId)
+      .filter((u) => {
+        if (!keyword) return true;
+        const name = store.studentNames[u.id] || u.displayName || '';
+        const hay = `${u.username} ${name} ${u.id}`.toLowerCase();
+        return hay.includes(keyword);
+      })
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 20)
+      .map((u) => ({
+        studentId: u.id,
+        username: u.username,
+        displayName: store.studentNames[u.id] || u.displayName || u.username,
+        wechatBound: Boolean(u.wechatOpenId),
+        added: boundSet.has(u.id),
+      }));
+    res.json({ items });
+  });
+
+  app.post('/api/classroom/students/add', (req: Request, res: Response) => {
+    const store = readClassroomStore();
+    const teacher = requireTeacher(req, res, store);
+    if (!teacher) return;
+    const body = (req.body ?? {}) as { studentId?: string; alias?: string };
+    const studentId = String(body.studentId || '').trim();
+    const alias = String(body.alias || '').trim().slice(0, 24);
+    if (!studentId) {
+      res.status(400).json({ error: '请选择要添加的学生' });
+      return;
+    }
+    if (studentId === teacher.userId) {
+      res.status(400).json({ error: '不能添加自己' });
+      return;
+    }
+    const stuUser = getUserById(studentId);
+    if (!stuUser) {
+      res.status(404).json({ error: '未找到该学生网页账号' });
+      return;
+    }
+    const stuName = store.studentNames[studentId] || stuUser.displayName || stuUser.username;
+    const now = Date.now();
+    const existing = store.studentBindings.find(
+      (b) => b.teacherId === teacher.userId && b.studentId === studentId
+    );
+    if (existing) {
+      existing.studentName = stuName;
+      if (alias) existing.alias = alias;
+      existing.updatedAt = now;
+    } else {
+      store.studentBindings.push({
+        teacherId: teacher.userId,
+        studentId,
+        studentName: stuName,
+        alias,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    if (alias) {
+      const cur = store.studentAliases[teacher.userId] ?? {};
+      cur[studentId] = alias;
+      store.studentAliases[teacher.userId] = cur;
+    }
+    writeClassroomStore(store);
+    res.json({ ok: true, studentName: stuName, alreadyAdded: Boolean(existing) });
+  });
+
+  app.delete('/api/classroom/students/:studentId', (req: Request, res: Response) => {
+    const store = readClassroomStore();
+    const teacher = requireTeacher(req, res, store);
+    if (!teacher) return;
+    const studentId = String(req.params.studentId || '').trim();
+    store.studentBindings = store.studentBindings.filter(
+      (b) => !(b.teacherId === teacher.userId && b.studentId === studentId)
+    );
+    writeClassroomStore(store);
+    res.json({ ok: true });
+  });
+
   app.get('/api/classroom/students', (req: Request, res: Response) => {
     const store = readClassroomStore();
     const teacher = requireTeacher(req, res, store);
@@ -506,6 +651,7 @@ export function registerClassroomRoutes(app: Express): void {
         studentName: string;
         alias: string;
         displayName: string;
+        bound: boolean;
         submissionCount: number;
         totalPercent: number;
         avgPercentage: number;
@@ -525,6 +671,23 @@ export function registerClassroomRoutes(app: Express): void {
       }
     >();
 
+    for (const b of store.studentBindings) {
+      if (b.teacherId !== teacher.userId || !b.studentId) continue;
+      const alias = aliases[b.studentId] || b.alias || '';
+      map.set(b.studentId, {
+        studentId: b.studentId,
+        studentName: b.studentName || '未命名学生',
+        alias,
+        displayName: alias || b.studentName || '未命名学生',
+        bound: true,
+        submissionCount: 0,
+        totalPercent: 0,
+        avgPercentage: 0,
+        lastSubmittedAt: 0,
+        recentSubmissions: [],
+      });
+    }
+
     for (const s of subs) {
       let cur = map.get(s.studentId);
       if (!cur) {
@@ -533,6 +696,7 @@ export function registerClassroomRoutes(app: Express): void {
           studentName: s.studentName || '未命名学生',
           alias: aliases[s.studentId] || '',
           displayName: aliases[s.studentId] || s.studentName || '未命名学生',
+          bound: false,
           submissionCount: 0,
           totalPercent: 0,
           avgPercentage: 0,
@@ -569,12 +733,13 @@ export function registerClassroomRoutes(app: Express): void {
         studentName: it.studentName,
         alias: it.alias,
         displayName: it.alias || it.studentName,
+        bound: it.bound,
         submissionCount: it.submissionCount,
         avgPercentage: it.submissionCount ? Math.round(it.totalPercent / it.submissionCount) : 0,
         lastSubmittedAt: it.lastSubmittedAt,
         recentSubmissions: it.recentSubmissions,
       }))
-      .sort((a, b) => b.lastSubmittedAt - a.lastSubmittedAt);
+      .sort((a, b) => b.lastSubmittedAt - a.lastSubmittedAt || Number(b.bound) - Number(a.bound));
 
     res.json({ items });
   });

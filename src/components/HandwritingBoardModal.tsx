@@ -43,6 +43,100 @@ const WIDTHS = [
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 4;
 const SCRATCHPAD_PAD_PX = 260;
+const EXPORT_MAX_PX = 3600;
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  const lines: string[] = [];
+  const paragraphs = String(text || '').split(/\r?\n/);
+  for (const para of paragraphs) {
+    if (!para) {
+      lines.push('');
+      continue;
+    }
+    let current = '';
+    for (const ch of para) {
+      const candidate = current + ch;
+      if (current && ctx.measureText(candidate).width > maxWidth) {
+        const lastSpace = current.lastIndexOf(' ');
+        if (lastSpace > Math.floor(current.length * 0.45) && !/[\u4e00-\u9fa5]/.test(ch)) {
+          lines.push(current.slice(0, lastSpace));
+          current = current.slice(lastSpace + 1) + ch;
+        } else {
+          lines.push(current);
+          current = ch;
+        }
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
+function drawTextQuestionOnCanvas(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  scaleK: number,
+  info: { title: string; questionText?: string; questionZh?: string }
+): void {
+  const padX = Math.round(20 * scaleK);
+  let y = Math.round(22 * scaleK);
+  const maxTextW = Math.max(120, width - padX * 2);
+
+  ctx.save();
+  ctx.fillStyle = '#fbfaf7';
+  ctx.fillRect(0, 0, width, height);
+
+  // Subtle title header
+  ctx.fillStyle = '#6b7280';
+  ctx.font = `600 ${Math.round(12 * scaleK)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.textBaseline = 'top';
+  ctx.fillText(info.title || '题面手写', padX, y);
+  y += Math.round(22 * scaleK);
+
+  // Main English stem
+  const stem = info.questionText?.trim() || '请在下方区域手写作答';
+  const fontSize = Math.round(14 * scaleK);
+  const lineH = Math.round(22 * scaleK);
+  ctx.fillStyle = '#1f2933';
+  ctx.font = `${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+  const stemLines = wrapCanvasText(ctx, stem, maxTextW);
+  for (const line of stemLines) {
+    if (y + lineH > height - Math.round(12 * scaleK)) break;
+    ctx.fillText(line, padX, y);
+    y += lineH;
+  }
+
+  // Optional Chinese translation
+  if (info.questionZh?.trim() && y + Math.round(28 * scaleK) < height) {
+    y += Math.round(8 * scaleK);
+    ctx.strokeStyle = '#e7e2d8';
+    ctx.lineWidth = Math.max(1, scaleK);
+    ctx.beginPath();
+    ctx.moveTo(padX, y);
+    ctx.lineTo(width - padX, y);
+    ctx.stroke();
+    y += Math.round(10 * scaleK);
+
+    const zhSize = Math.round(12 * scaleK);
+    const zhLineH = Math.round(19 * scaleK);
+    ctx.fillStyle = '#4b5563';
+    ctx.font = `${zhSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+    const zhLines = wrapCanvasText(ctx, info.questionZh.trim(), maxTextW);
+    for (const line of zhLines) {
+      if (y + zhLineH > height - Math.round(8 * scaleK)) break;
+      ctx.fillText(line, padX, y);
+      y += zhLineH;
+    }
+  }
+  ctx.restore();
+}
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
@@ -117,6 +211,7 @@ export function HandwritingBoardModal({
   const [baseWidthPx, setBaseWidthPx] = useState<number>(800);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [idbImageUrl, setIdbImageUrl] = useState<string | null>(null);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
@@ -193,19 +288,21 @@ export function HandwritingBoardModal({
       w: number,
       h: number,
       offsetX: number,
-      offsetY: number
+      offsetY: number,
+      pixelScale?: number
     ) => {
       if (!stroke.points.length) return;
+      const legacyScale = pixelScale ?? viewRef.current.scale;
       const pts = stroke.points.map((pt) =>
         stroke.normalized
           ? { x: offsetX + pt.x * w, y: offsetY + pt.y * h }
-          : { x: offsetX + pt.x * viewRef.current.scale, y: offsetY + pt.y * viewRef.current.scale }
+          : { x: offsetX + pt.x * legacyScale, y: offsetY + pt.y * legacyScale }
       );
       const lineWidth = stroke.widthRatio
         ? Math.max(1, stroke.widthRatio * w)
-        : stroke.eraser
-          ? eraserWidth(stroke.width || WIDTHS[1].value)
-          : stroke.width || WIDTHS[1].value;
+        : (stroke.eraser
+            ? eraserWidth(stroke.width || WIDTHS[1].value)
+            : stroke.width || WIDTHS[1].value) * (pixelScale ?? 1);
 
       ctx.save();
       ctx.lineCap = 'round';
@@ -321,6 +418,7 @@ export function HandwritingBoardModal({
     pinchRef.current = null;
     viewRef.current = { scale: 1, tx: 0, ty: 0 };
     setToolMode('pen');
+    setSaving(false);
     syncFlags();
 
     const raf = window.requestAnimationFrame(() => {
@@ -601,16 +699,72 @@ export function HandwritingBoardModal({
     redrawInk();
   }
 
-  async function loadExportImage(url: string): Promise<HTMLImageElement | null> {
+  function loadHtmlImage(src: string): Promise<HTMLImageElement | null> {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => resolve(img.naturalWidth > 0 ? img : null);
       img.onerror = () => resolve(null);
-      img.src = url;
+      img.src = src;
     });
   }
 
+  async function loadExportImage(
+    url: string,
+    revokeList: string[]
+  ): Promise<HTMLImageElement | null> {
+    if (!url) return null;
+    if (url.startsWith('data:') || url.startsWith('blob:')) {
+      return loadHtmlImage(url);
+    }
+
+    let resolvedUrl = url;
+    let isSameOrigin = false;
+    try {
+      const parsed = new URL(url, window.location.href);
+      resolvedUrl = parsed.href;
+      isSameOrigin = parsed.origin === window.location.origin;
+    } catch {
+      return null;
+    }
+
+    const candidates: Array<{ fetchUrl: string; mode: RequestMode }> = isSameOrigin
+      ? [
+          { fetchUrl: resolvedUrl, mode: 'same-origin' },
+          {
+            fetchUrl: `/api/image-proxy?url=${encodeURIComponent(resolvedUrl)}`,
+            mode: 'same-origin',
+          },
+        ]
+      : [
+          { fetchUrl: resolvedUrl, mode: 'cors' },
+          {
+            fetchUrl: `/api/image-proxy?url=${encodeURIComponent(resolvedUrl)}`,
+            mode: 'same-origin',
+          },
+        ];
+
+    for (const candidate of candidates) {
+      try {
+        const resp = await fetch(candidate.fetchUrl, {
+          mode: candidate.mode,
+          credentials: 'same-origin',
+        });
+        if (!resp.ok) continue;
+        const blob = await resp.blob();
+        if (!blob || blob.size === 0) continue;
+        const objUrl = URL.createObjectURL(blob);
+        revokeList.push(objUrl);
+        const img = await loadHtmlImage(objUrl);
+        if (img) return img;
+      } catch {
+        // try next candidate
+      }
+    }
+    return null;
+  }
+
   async function handleSave() {
+    if (saving) return;
     const list = strokesRef.current;
     if (!hasVisibleInk(list) && (initialStrokes?.length ?? 0) === 0) {
       onClose();
@@ -622,83 +776,122 @@ export function HandwritingBoardModal({
       return;
     }
 
-    const { baseW, imgH } = metricsRef.current;
-    let maxY = 1;
-    for (const s of list) {
-      if (s.eraser) continue;
-      for (const p of s.points) {
-        const py = s.normalized ? p.y : p.y / Math.max(imgH, 1);
-        if (Number.isFinite(py) && py > maxY) maxY = py;
-      }
-    }
-    const exportH = Math.max(imgH, Math.round(imgH * (maxY > 1 ? maxY + 0.06 : 1)));
-    const exportW = Math.max(640, Math.round(baseW));
-    const scaleK = exportW / Math.max(baseW, 1);
-    const outW = exportW;
-    const outH = Math.max(240, Math.round(exportH * scaleK));
-
-    const inkLayer = document.createElement('canvas');
-    inkLayer.width = outW;
-    inkLayer.height = outH;
-    const ictx = inkLayer.getContext('2d');
-    if (ictx) {
-      const prevScale = viewRef.current.scale;
-      viewRef.current.scale = 1;
+    setSaving(true);
+    const revokeList: string[] = [];
+    try {
+      const { baseW, imgH } = metricsRef.current;
+      let maxY = 1;
       for (const s of list) {
-        paintStroke(ictx, s, outW, Math.round(imgH * scaleK), 0, 0);
+        if (s.eraser) continue;
+        for (const p of s.points) {
+          const py = s.normalized ? p.y : p.y / Math.max(imgH, 1);
+          if (Number.isFinite(py) && py > maxY) maxY = py;
+        }
       }
-      viewRef.current.scale = prevScale;
-    }
 
-    const out = document.createElement('canvas');
-    out.width = outW;
-    out.height = outH;
-    const octx = out.getContext('2d');
-    if (!octx) return;
+      const loadedImgs =
+        visibleImages.length > 0
+          ? (await Promise.all(visibleImages.map((u) => loadExportImage(u, revokeList)))).filter(
+              (im): im is HTMLImageElement => Boolean(im)
+            )
+          : [];
 
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, outW, outH);
+      const exportW = Math.min(1400, Math.max(1000, Math.round(baseW)));
+      const scaleK = exportW / Math.max(baseW, 1);
 
-    // 尝试将题目原图一起合成导出；若因跨域 CDN 未带 CORS 头而污染画布，则安全回退为白底笔迹图
-    let tainted = false;
-    if (visibleImages.length > 0) {
-      try {
-        const imgs = await Promise.all(visibleImages.map((u) => loadExportImage(u)));
+      let naturalPaperOutH = Math.max(240, Math.round(imgH * scaleK));
+      if (loadedImgs.length > 0) {
+        let sumH = 0;
+        for (const im of loadedImgs) {
+          sumH += Math.max(40, Math.round((exportW * im.naturalHeight) / Math.max(im.naturalWidth, 1)));
+        }
+        if (sumH > 0) naturalPaperOutH = sumH;
+      }
+
+      const rawTotalOutH =
+        maxY > 1
+          ? Math.max(naturalPaperOutH, Math.round(naturalPaperOutH * (maxY + 0.06)))
+          : naturalPaperOutH;
+
+      const capRatio = Math.min(1, EXPORT_MAX_PX / Math.max(exportW, rawTotalOutH));
+      const outW = Math.max(360, Math.round(exportW * capRatio));
+      const outH = Math.max(240, Math.round(rawTotalOutH * capRatio));
+      const paperOutH = Math.max(120, Math.round(naturalPaperOutH * capRatio));
+      const effScaleK = scaleK * capRatio;
+
+      const inkLayer = document.createElement('canvas');
+      inkLayer.width = outW;
+      inkLayer.height = outH;
+      const ictx = inkLayer.getContext('2d');
+      if (ictx) {
+        for (const s of list) {
+          paintStroke(ictx, s, outW, paperOutH, 0, 0, effScaleK);
+        }
+      }
+
+      const out = document.createElement('canvas');
+      out.width = outW;
+      out.height = outH;
+      const octx = out.getContext('2d');
+      if (!octx) return;
+
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, outW, outH);
+
+      if (loadedImgs.length > 0) {
         let yCursor = 0;
-        for (const im of imgs) {
-          if (!im) continue;
-          const h = Math.round((outW * im.naturalHeight) / Math.max(im.naturalWidth, 1));
+        for (const im of loadedImgs) {
+          const h = Math.max(40, Math.round((outW * im.naturalHeight) / Math.max(im.naturalWidth, 1)));
           octx.drawImage(im, 0, yCursor, outW, h);
           yCursor += h;
         }
-        octx.drawImage(inkLayer, 0, 0);
-        out.toDataURL('image/jpeg', 0.88);
+      } else {
+        drawTextQuestionOnCanvas(octx, outW, paperOutH, effScaleK, {
+          title,
+          questionText,
+          questionZh,
+        });
+      }
+
+      // Render scratchpad separator & warm paper background if strokes extend below question
+      if (outH > paperOutH + 2) {
+        octx.fillStyle = '#fbfaf7';
+        octx.fillRect(0, paperOutH, outW, outH - paperOutH);
+        octx.save();
+        octx.setLineDash([Math.round(7 * effScaleK), Math.round(7 * effScaleK)]);
+        octx.strokeStyle = '#e5dfd2';
+        octx.lineWidth = Math.max(1, effScaleK);
+        octx.beginPath();
+        octx.moveTo(0, paperOutH);
+        octx.lineTo(outW, paperOutH);
+        octx.stroke();
+        octx.fillStyle = '#a39d90';
+        octx.font = `${Math.round(11 * effScaleK)}px sans-serif`;
+        octx.textBaseline = 'top';
+        octx.fillText('草稿区', Math.round(16 * effScaleK), paperOutH + Math.round(8 * effScaleK));
+        octx.restore();
+      }
+
+      octx.drawImage(inkLayer, 0, 0);
+
+      let dataUrl = '';
+      try {
+        dataUrl = out.toDataURL('image/jpeg', 0.88);
       } catch {
-        tainted = true;
+        dataUrl = '';
       }
-    }
 
-    let dataUrl = '';
-    if (tainted || visibleImages.length === 0) {
-      const fallback = document.createElement('canvas');
-      fallback.width = outW;
-      fallback.height = outH;
-      const fctx = fallback.getContext('2d');
-      if (fctx) {
-        fctx.fillStyle = '#ffffff';
-        fctx.fillRect(0, 0, outW, outH);
-        fctx.drawImage(inkLayer, 0, 0);
-        dataUrl = fallback.toDataURL('image/png');
+      onSave({
+        dataUrl,
+        strokes: cloneStrokes(list),
+      });
+      onClose();
+    } finally {
+      for (const u of revokeList) {
+        URL.revokeObjectURL(u);
       }
-    } else {
-      dataUrl = out.toDataURL('image/jpeg', 0.88);
+      setSaving(false);
     }
-
-    onSave({
-      dataUrl,
-      strokes: cloneStrokes(list),
-    });
-    onClose();
   }
 
   const scaleText = `${Math.round(viewState.scale * 100)}%`;
@@ -729,10 +922,11 @@ export function HandwritingBoardModal({
             </button>
             <button
               type="button"
+              disabled={saving || imagesLoading}
               onClick={handleSave}
-              className="inline-flex h-9 items-center rounded-full bg-[#e0a458] px-4 text-xs font-bold text-[#201607] hover:bg-[#eab26a]"
+              className="inline-flex h-9 items-center rounded-full bg-[#e0a458] px-4 text-xs font-bold text-[#201607] hover:bg-[#eab26a] disabled:opacity-50"
             >
-              完成
+              {saving ? '合成中…' : '完成'}
             </button>
           </div>
         </div>
@@ -812,7 +1006,7 @@ export function HandwritingBoardModal({
           />
 
           {imagesLoading && (
-            <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#fbfaf7]/85 text-xs text-[#6f6a62]">
+            <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-[#fbfaf7]/85 text-xs text-[#6f6a62]">
               正在载入题目…
             </div>
           )}
